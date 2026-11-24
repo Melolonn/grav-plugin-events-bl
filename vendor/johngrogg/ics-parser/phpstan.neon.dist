@@ -2,6 +2,8 @@ parameters:
     paths:
         - src
 
-    level: 6
+    level: 9
 
-    checkMissingIterableValueType: false
+    ignoreErrors:
+        -
+            identifier: missingType.iterableValue
