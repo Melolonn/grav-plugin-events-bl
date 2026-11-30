@@ -1,5 +1,4 @@
 {# get events by taxonomy #}
-{% import 'macros/date.html.twig' as date_macros %}
 {% set locale = grav.language.getActive ?: null %}
 {% set events =
     page.collection({
@@ -39,8 +38,9 @@
         {% set date_header = event.header.event.start|format_datetime(pattern='yyyy-MM-dd', locale='en_US_POSIX') %}
         {% if date_header != current_header %}
         <li class="event-item-separator"></li>
+        {% set day_header = event.header.event.start|format_datetime(pattern=config.plugins.events.event_sidebar.header|default('EEEE d MMMM'), locale=locale) %}
         <li class="event-day">
-            <span>{{ date_macros.format_ucfirst(event.header.event.start, config.plugins.events.event_sidebar.header|default('EEEE d MMMM'), locale) }}</span>
+            <span>{{ day_header|first|upper ~ day_header|slice(1) }}</span>
         </li>
         {% endif %}
         <li class="event-item">
