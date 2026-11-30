@@ -1,3 +1,4 @@
+{% import 'macros/date.html.twig' as date_macros %}
 {% set locale = grav.language.getActive ?: null %}
 {% set timePattern = config.plugins.events.event_item.time|default('HH:mm') %}
 <article class="event-article">
@@ -7,7 +8,7 @@
         <div class="event-left-column"> {# date and time #}
             <time class="event-datetime" datetime="{{ page.date|format_datetime(pattern="yyyy-MM-dd'T'HH:mm:ssXXX", locale='en_US_POSIX') }}">
         {% if single == true %} {# individual content page #}
-            <span class="event-date">{{ page.header.event.start|format_datetime(pattern=config.plugins.events.event_item.date|default('EEEE d MMMM'), locale=locale) }}<span class="event-year"> {{ page.header.event.start|format_datetime(pattern='y', locale=locale) }}</span>,</span>
+            <span class="event-date">{{ date_macros.format_ucfirst(page.header.event.start, config.plugins.events.event_item.date|default('EEEE d MMMM'), locale) }}<span class="event-year"> {{ page.header.event.start|format_datetime(pattern='y', locale=locale) }}</span>,</span>
             <span class="event-time">
                 {% set end = "" %}
                 {% if page.header.event.end %}
@@ -18,8 +19,8 @@
 
 
         {% else %} {# main listing page #}
-            <span class="event-day">{{ page.header.event.start|format_datetime(pattern=config.plugins.events.event_item.day|default('dd'), locale=locale) }}</span>
-            <span class="event-month">{{ page.header.event.start|format_datetime(pattern=config.plugins.events.event_item.month|default('MMM'), locale=locale) }}</span>
+            <span class="event-day">{{ date_macros.format_ucfirst(page.header.event.start, config.plugins.events.event_item.day|default('dd'), locale) }}</span>
+            <span class="event-month">{{ date_macros.format_ucfirst(page.header.event.start, config.plugins.events.event_item.month|default('MMM'), locale) }}</span>
             <span class="event-time">
                 {{ page.header.event.start|format_datetime(pattern=timePattern, locale=locale) }}
               {% if page.header.event.end %}

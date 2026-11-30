@@ -9,6 +9,7 @@
 
 	{{ page.content|raw }}
 
+{% import 'macros/date.html.twig' as date_macros %}
 {% set locale = grav.language.getActive ?: null %}
 {% set headerPattern = config.plugins.events.calendar.header|default('MMMM y') %}
 {% set weekdayPattern = config.plugins.events.calendar.weekday|default('EEE') %}
@@ -21,10 +22,10 @@
 {% set nextMonthUrl = page.url ~ '/year:' ~ calendar.next.year ~ '/month:' ~ calendar.next.month %}
 {% set currMonthUrl = page.url %}
 
-{% set prevYearTitle = calendar.prevYear|format_datetime(pattern=headerPattern, locale=locale) %}
-{% set nextYearTitle = calendar.nextYear|format_datetime(pattern=headerPattern, locale=locale) %}
-{% set prevMonthTitle = calendar.prev.date|format_datetime(pattern=headerPattern, locale=locale) %}
-{% set nextMonthTitle = calendar.next.date|format_datetime(pattern=headerPattern, locale=locale) %}
+{% set prevYearTitle = date_macros.format_ucfirst(calendar.prevYear, headerPattern, locale) %}
+{% set nextYearTitle = date_macros.format_ucfirst(calendar.nextYear, headerPattern, locale) %}
+{% set prevMonthTitle = date_macros.format_ucfirst(calendar.prev.date, headerPattern, locale) %}
+{% set nextMonthTitle = date_macros.format_ucfirst(calendar.next.date, headerPattern, locale) %}
 
 <div class="calendar-container clear-user-agent-styles">
 	<section class="calendar-table">
@@ -39,7 +40,7 @@
 					</th>
 					<th colspan="3" class="calendar-title">
 						<a href="{{ currMonthUrl }}" title="{{ 'PLUGIN_EVENTS.CALENDAR.TODAY'|t }}">
-						{{ calendar.date|format_datetime(pattern=headerPattern, locale=locale) }}
+						{{ date_macros.format_ucfirst(calendar.date, headerPattern, locale) }}
 						</a>
 					</th>
 					<th class="calendar-buttons">
@@ -52,7 +53,7 @@
 				<tr class="calendar-headings">
 				{% set fdowOffset = config.plugins.events.calendar.first_dow|default(0) %}
 				{% for day in range(0,6) %}
-					<th class="calendar-heading">{{ calendar.weekdays[(fdowOffset+day) % 7]|format_datetime(pattern=weekdayPattern, locale=locale) }}</th>
+					<th class="calendar-heading">{{ date_macros.format_ucfirst(calendar.weekdays[(fdowOffset+day) % 7], weekdayPattern, locale) }}</th>
 				{% endfor %}
 				</tr>
 			</thead>
@@ -72,7 +73,7 @@
 						{% if calendar.events[calendar.year][calendar.month][day] != null %}
 							<div class="calendar-day">
 								<a class="calendar-day-link{% if (day == calendar.currentDay) and isCurrentMonth %} calendar-active{% endif %}"
-									href="#!" title="{{ title_date|format_datetime(pattern=anchorTitlePattern, locale=locale) }}">
+									href="#!" title="{{ date_macros.format_ucfirst(title_date, anchorTitlePattern, locale) }}">
 									{{ day }}
 								</a>
 							</div>
@@ -83,7 +84,7 @@
 						{% endif %}
 
 							<div class="calendar-day-details">
-								<h4 class="calendar-day">{{ title_date|format_datetime(pattern=detailsTitlePattern, locale=locale) }}</h4>
+								<h4 class="calendar-day">{{ date_macros.format_ucfirst(title_date, detailsTitlePattern, locale) }}</h4>
 								<ul class="calendar-day-events">
 								{% for event in calendar.events[calendar.year][calendar.month][day] %}
 									{% if event.title %}
@@ -117,7 +118,7 @@
 		{% set day = calendar.currentDay %}
 		{% set month = calendar.currentMonth %}
 		{% set year = calendar.currentYear %}
-			<h4 class="calendar-day">{{ "now"|format_datetime(pattern=detailsTitlePattern, locale=locale) }}</h4>
+			<h4 class="calendar-day">{{ date_macros.format_ucfirst("now", detailsTitlePattern, locale) }}</h4>
 			<ul class="calendar-day-events">
 			{% if calendar.events[year][month][day] == null %}
 				<li>{{ "PLUGIN_EVENTS.CALENDAR.NO_EVENTS"|t }}</li>
