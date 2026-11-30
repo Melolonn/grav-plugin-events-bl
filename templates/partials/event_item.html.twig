@@ -1,31 +1,30 @@
 <article class="event-article">
-    <header class="event-header">
-    {% set image = page.media.images|first %}
-    {% if image != null %}
-        {{ image.cropZoom(960,280).html }}
-    {% endif %}
-    </header>
+
 
     <section class="event">
         <div class="event-left-column"> {# date and time #}
             <time class="event-datetime" datetime="{{ page.date|date("c") }}">
         {% if single == true %} {# individual content page #}
-            <span class="event-date">{{ page.header.event.start|td(null, config.plugins.events.event_item.date) }},</span>
+            <span class="event-date">{{ page.header.event.start|td(null, config.plugins.events.event_item.date) }}<span class="event-year"> {{ page.header.event.start|date("Y") }}</span>,</span>
             <span class="event-time">
                 {% set end = "" %}
                 {% if page.header.event.end %}
                     {% set end = " - " ~ page.header.event.end|td(null, config.plugins.events.event_item.time) %}
                 {% endif %}
-                {{ page.header.event.start|td(null, config.plugins.events.event_item.time) ~ end }}
+                {{ page.header.event.start|td(null, config.plugins.events.event_item.time) ~ end }} 
             </span>
+
 
         {% else %} {# main listing page #}
             <span class="event-day">{{ page.header.event.start|td(null, config.plugins.events.event_item.day) }}</span>
             <span class="event-month">{{ page.header.event.start|td(null, config.plugins.events.event_item.month) }}</span>
             <span class="event-time">
-                {{ page.header.event.start|td(null, config.plugins.events.event_item.time) }}{{ " - " }}{{ page.header.event.end|td(null, config.plugins.events.event_item.time) }}
+                {{ page.header.event.start|td(null, config.plugins.events.event_item.time) }}
+              {% if page.header.event.end %}
+              {{ " - " }}
+              {% endif %}
+              {{ page.header.event.end|td(null, config.plugins.events.event_item.time) }}
             </span>
-            <span class="event-year">{{ page.header.event.start|date("Y") }}</span>
         {% endif %}
             </time>
         </div>
@@ -34,16 +33,40 @@
         {% if single == true %} {# individual content page #}
             <h2 class="event-title">{{ page.title }}</h2>
             {% if (config.plugins.events.event_meta.display_location) and (page.header.event.location is not empty) %}
-            <h3 class="event-location"><span class="location-pin"></span>{{ page.header.event.location }}</h3>
+            <h3 class="event-location"><span class="location-pin"></span> {{ page.header.event.location }}</h3>
             {% endif %}
-            <div class="event-content">{{ page.content|raw }}</div>
-            {% include 'partials/event_meta.html.twig' with { 'page': page } %}
+          {% if (page.header.event.ticket_price is not empty) %}
+          	<h3 class="event-price"><i class="fa fa-ticket"></i> {{ page.header.event.ticket_price }}</h3>
+          	{% endif %}
+          	{% if (page.header.event.organizers is not empty) %}
+          	<h3 class="event-organizers">
+              <i class="fa fa-users"></i> Organisé par 
+              	{% for organizer, url in page.header.event.organizers %}
+              		<a href="{{ url }}">{{ organizer }}</a> 
+              {% if (loop.last is empty) %}et{% endif %}
+          		{% endfor %}
+              </h3>
+          	{% endif %}
+            <div class="event-content"><br>{{ page.content|raw }}</div>
 
         {% else %} {# main listing page #}
             <h2 class="event-title"><a href="{{ page.url }}">{{ page.title }}</a></h2>
             {% if (config.plugins.events.event_meta.display_location) and (page.header.event.location is not empty) %}
-            <h3 class="event-location"><span class="location-pin"></span>{{ page.header.event.location }}</h3>
-            {% endif %}
+      <h3 class="event-location"><i class="fa fa-map-marker"></i> ⁠{{ page.header.event.location }}</h3>
+          	{% endif %}
+          	{% if (page.header.event.ticket_price is not empty) %}
+          	<h3 class="event-price"><i class="fa fa-ticket"></i> {{ page.header.event.ticket_price }}</h3>
+          	{% endif %}
+          	{% if (page.header.event.organizers is not empty) %}
+          	<h3 class="event-organizers">
+              <i class="fa fa-users"></i> Organisé par 
+              	{% for organizer, url in page.header.event.organizers %}
+              		<a href="{{ url }}">{{ organizer }}</a> 
+              {% if (loop.last is empty) %}et{% endif %}
+          		{% endfor %}
+              </h3>
+          	{% endif %}
+          <hr>
             <div class="event-summary">{{ page.summary(300)|raw }}
                 <span class="read-more"><a href="{{ page.url }}">{{ "PLUGIN_EVENTS.EVENTS.MORE_INFORMATION"|t }}</a></span>
             </div>
