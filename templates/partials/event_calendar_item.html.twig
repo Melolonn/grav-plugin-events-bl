@@ -21,7 +21,7 @@
 		</span>
 		{% endif %}
 	</div>
-	{% set summary = event.summary(50)|striptags|trim %}
+	{% set summary = event.summary(300)|striptags|trim %}
 	{% if summary %}
 	<p class="event-item-summary">{{ summary }}</p>
 	{% endif %}
