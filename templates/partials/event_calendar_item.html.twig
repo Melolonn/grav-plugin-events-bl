@@ -1,20 +1,28 @@
 {% set locale = grav.language.getActive ?: null %}
+{% set event_image = event.media.images|first %}
+{% if event_image %}
 <div class="event-item-left-column">
-	<a href="{{ event.url }}" class="event-item-image-box" style="background-image: url({{ event.media.images|first.cropResize(400,400).url() }})">
-		<time class="event-item-time dt-start" datetime="{{ event.header.event.start|format_datetime(pattern="yyyy-MM-dd'T'HH:mm:ssXXX", locale='en_US_POSIX') }}">{{ event.header.event.start|format_datetime(pattern=config.plugins.events.calendar.details.time|default('HH:mm'), locale=locale) }}</time>
-	</a>
+	<a href="{{ event.url }}" class="event-item-image-box" style="background-image: url({{ event_image.cropResize(400,400).url() }})" aria-label="{{ event.title }}"></a>
 </div>
+{% endif %}
 <div class="event-item-right-column">
 	<p class="event-item-title">
-		{% if (config.plugins.events.event_meta.display_location) and (event.header.event.location is not empty) %}
-		<a href="{{ event.url }}" class="p-name u-url" title="{{ event.header.event.location }}">{{ event.title }}<span class="location-pin"></span></a>
-		{% else %}
 		<a href="{{ event.url }}" class="p-name u-url">{{ event.title }}</a>
-		{% endif %}
 	</p>
-	{% set summary = event.summary(50)|slice(3, 50) %}
-	{% if not summary %}
-	{% set summary = ' ' %}
-	{% endif %}
+	<div class="event-item-meta">
+		<time class="event-item-time dt-start" datetime="{{ event.header.event.start|format_datetime(pattern="yyyy-MM-dd'T'HH:mm:ssXXX", locale='en_US_POSIX') }}">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+			<span>{{ event.header.event.start|format_datetime(pattern=config.plugins.events.calendar.details.time|default('HH:mm'), locale=locale) }}</span>
+		</time>
+		{% if (config.plugins.events.event_meta.display_location) and (event.header.event.location is not empty) %}
+		<span class="event-item-location p-location">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+			<span>{{ event.header.event.location }}</span>
+		</span>
+		{% endif %}
+	</div>
+	{% set summary = event.summary(50)|striptags|trim %}
+	{% if summary %}
 	<p class="event-item-summary">{{ summary }}</p>
+	{% endif %}
 </div>
