@@ -15,7 +15,7 @@ license: MIT
 dependencies:
   - { name: grav, version: '>=2.0.0' }
   - datetools
-  - translate-date
+  - intl
 
 compatibility:
   grav:
@@ -163,38 +163,31 @@ form:
                 5: Samedi
                 6: Dimanche
                 0: Lundi
-            calendar.day_char:
-              type: number
-              label: Longueur du nom du jour
-              help: Afficher uniquement les n premiers caractères du nom du jour (0 pour afficher le nom complet).
-              default: 0
-              validate:
-                min: 0
-                max: 20
-            calendar.month_char:
-              type: number
-              label: Longueur du nom du mois
-              help: Afficher uniquement les n premiers caractères du nom du mois (0 pour afficher le nom complet).
-              default: 0
-              validate:
-                min: 0
-                max: 20
+            calendar.weekday:
+              type: text
+              label: Format du nom du jour
+              help: "Format ICU du nom du jour dans l'en-tête du calendrier (ex. EEE pour lun., EEEE pour lundi, EEEEE pour L)."
+              default: EEE
             calendar.header:
               type: text
               label: En-tête
-              default: F Y
+              help: "Format de date ICU (ex. MMMM y)."
+              default: MMMM y
             calendar.anchor_title:
               type: text
               label: Titre de l'ancre
-              default: l, F j, Y
+              help: "Format de date ICU (ex. EEEE d MMMM y)."
+              default: EEEE d MMMM y
             calendar.details.title:
               type: text
               label: Titre du jour dans les détails
-              default: l, F j
+              help: "Format de date ICU (ex. EEEE d MMMM)."
+              default: EEEE d MMMM
             calendar.details.time:
               type: text
               label: Heure de la journée dans les détails
-              default: g:ia
+              help: "Format d'heure ICU (ex. HH:mm ou HH'h'mm)."
+              default: HH:mm
 
             event_item:
               type: section
@@ -203,19 +196,23 @@ form:
             event_item.date:
               type: text
               label: Date de l'événement
-              default: l, F j, Y
+              help: "Format de date ICU (ex. EEEE d MMMM ; l'année est affichée séparément)."
+              default: EEEE d MMMM
             event_item.day:
               type: text
               label: Jour dans le bloc date des événements
-              default: d
+              help: "Format de date ICU (ex. dd ou d)."
+              default: dd
             event_item.month:
               type: text
               label: Mois dans le bloc date des événements
-              default: M
+              help: "Format de date ICU (ex. MMM ou MMMM)."
+              default: MMM
             event_item.time:
               type: text
               label: Heure dans le bloc date des événements
-              default: g:ia
+              help: "Format d'heure ICU (ex. HH:mm ou HH'h'mm)."
+              default: HH:mm
 
             event_meta:
               type: section
@@ -224,7 +221,8 @@ form:
             event_meta.until:
               type: text
               label: Jusqu'au
-              default: F j, Y
+              help: "Format de date ICU (ex. d MMMM y)."
+              default: d MMMM y
             event_meta.display_location:
               type: toggle
               label: Afficher le lieu de l'événement
@@ -253,8 +251,10 @@ form:
             event_sidebar.header:
               type: text
               label: En-tête
-              default: l, F j
+              help: "Format de date ICU (ex. EEEE d MMMM)."
+              default: EEEE d MMMM
             event_sidebar.time:
               type: text
               label: Heure
-              default: g:ia
+              help: "Format d'heure ICU (ex. HH:mm ou HH'h'mm)."
+              default: HH:mm

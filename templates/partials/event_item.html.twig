@@ -1,29 +1,31 @@
+{% set locale = grav.language.getActive ?: null %}
+{% set timePattern = config.plugins.events.event_item.time|default('HH:mm') %}
 <article class="event-article">
 
 
     <section class="event">
         <div class="event-left-column"> {# date and time #}
-            <time class="event-datetime" datetime="{{ page.date|date("c") }}">
+            <time class="event-datetime" datetime="{{ page.date|format_datetime(pattern="yyyy-MM-dd'T'HH:mm:ssXXX", locale='en_US_POSIX') }}">
         {% if single == true %} {# individual content page #}
-            <span class="event-date">{{ page.header.event.start|td(null, config.plugins.events.event_item.date) }}<span class="event-year"> {{ page.header.event.start|date("Y") }}</span>,</span>
+            <span class="event-date">{{ page.header.event.start|format_datetime(pattern=config.plugins.events.event_item.date|default('EEEE d MMMM'), locale=locale) }}<span class="event-year"> {{ page.header.event.start|format_datetime(pattern='y', locale=locale) }}</span>,</span>
             <span class="event-time">
                 {% set end = "" %}
                 {% if page.header.event.end %}
-                    {% set end = " - " ~ page.header.event.end|td(null, config.plugins.events.event_item.time) %}
+                    {% set end = " - " ~ page.header.event.end|format_datetime(pattern=timePattern, locale=locale) %}
                 {% endif %}
-                {{ page.header.event.start|td(null, config.plugins.events.event_item.time) ~ end }} 
+                {{ page.header.event.start|format_datetime(pattern=timePattern, locale=locale) ~ end }} 
             </span>
 
 
         {% else %} {# main listing page #}
-            <span class="event-day">{{ page.header.event.start|td(null, config.plugins.events.event_item.day) }}</span>
-            <span class="event-month">{{ page.header.event.start|td(null, config.plugins.events.event_item.month) }}</span>
+            <span class="event-day">{{ page.header.event.start|format_datetime(pattern=config.plugins.events.event_item.day|default('dd'), locale=locale) }}</span>
+            <span class="event-month">{{ page.header.event.start|format_datetime(pattern=config.plugins.events.event_item.month|default('MMM'), locale=locale) }}</span>
             <span class="event-time">
-                {{ page.header.event.start|td(null, config.plugins.events.event_item.time) }}
+                {{ page.header.event.start|format_datetime(pattern=timePattern, locale=locale) }}
               {% if page.header.event.end %}
               {{ " - " }}
+              {{ page.header.event.end|format_datetime(pattern=timePattern, locale=locale) }}
               {% endif %}
-              {{ page.header.event.end|td(null, config.plugins.events.event_item.time) }}
             </span>
         {% endif %}
             </time>

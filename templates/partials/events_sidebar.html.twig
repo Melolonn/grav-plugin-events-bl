@@ -1,4 +1,5 @@
 {# get events by taxonomy #}
+{% set locale = grav.language.getActive ?: null %}
 {% set events =
     page.collection({
       'items': {
@@ -7,8 +8,8 @@
         }
       },
       'dateRange': {
-        'start': datetools.today|date('m/d/Y'),
-        'end': datetools.parseDate('+3 months')|date('m/d/Y')
+        'start': datetools.today|format_datetime(pattern='yyyy-MM-dd', locale='en_US_POSIX'),
+        'end': datetools.parseDate('+3 months')|format_datetime(pattern='yyyy-MM-dd', locale='en_US_POSIX')
       },
       'order': {
         'by': 'date',
@@ -34,22 +35,22 @@
     <ul class="events-list">
     {% set current_header = null %}
     {% for event in events %}
-        {% set date_header = event.header.event.start|td('MMMM dd') %}
+        {% set date_header = event.header.event.start|format_datetime(pattern='yyyy-MM-dd', locale='en_US_POSIX') %}
         {% if date_header != current_header %}
         <li class="event-item-separator"></li>
         <li class="event-day">
-            <span>{{ event.header.event.start|td(null, config.plugins.events.event_sidebar.header) }}</span>
+            <span>{{ event.header.event.start|format_datetime(pattern=config.plugins.events.event_sidebar.header|default('EEEE d MMMM'), locale=locale) }}</span>
         </li>
         {% endif %}
         <li class="event-item">
-            <time datetime="{{ event.header.event.start|date("c") }}">{{ event.header.event.start|td(null, config.plugins.events.event_sidebar.time)}}</time>
+            <time datetime="{{ event.header.event.start|format_datetime(pattern="yyyy-MM-dd'T'HH:mm:ssXXX", locale='en_US_POSIX') }}">{{ event.header.event.start|format_datetime(pattern=config.plugins.events.event_sidebar.time|default('HH:mm'), locale=locale) }}</time>
         {% if (config.plugins.events.event_meta.display_location) and (event.header.event.location is not empty) %}
             <a href="{{ event.url }}" class="u-url p-name" title="{{ event.header.event.location }}">{{ event.title }}</a>
         {% else %}
             <a href="{{ event.url }}" class="u-url p-name">{{ event.title }}</a>
         {% endif %}
         </li>
-        {% set current_header = event.header.event.start|td('MMMM dd') %}
+        {% set current_header = date_header %}
     {% endfor %}
     </ul>
 {% endif %}

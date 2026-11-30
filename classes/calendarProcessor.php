@@ -112,17 +112,19 @@ class CalendarProcessor
 	 */
 	public function twigVars($yearParam, $monthParam)
 	{
+		$now = Carbon::now();
+
 		// the params come from the URL, so don't trust them (Uri::param()
 		// returns false or null when a param is missing, depending on version)
-		$year = ( $yearParam === false || $yearParam === null || $yearParam === '' ) ? (int) date('Y') : (int) $yearParam;
-		$month = ( $monthParam === false || $monthParam === null || $monthParam === '' ) ? (int) date('m') : (int) $monthParam;
+		$year = ( $yearParam === false || $yearParam === null || $yearParam === '' ) ? $now->year : (int) $yearParam;
+		$month = ( $monthParam === false || $monthParam === null || $monthParam === '' ) ? $now->month : (int) $monthParam;
 
 		if ( $year < 1 || $year > 9999 ) {
-			$year = (int) date('Y');
+			$year = $now->year;
 		}
 
 		if ( $month < 1 || $month > 12 ) {
-			$month = (int) date('m');
+			$month = $now->month;
 		}
 
 		$monthYearString = sprintf('%04d-%02d-01', $year, $month);
@@ -130,7 +132,18 @@ class CalendarProcessor
 
 		// add vars for use in the calendar twig var
 		$twigVars['calendar']['daysInMonth'] = $carbonMonthYear->daysInMonth;
-		$twigVars['calendar']['currentDay'] = date('d');
+		$twigVars['calendar']['startDow'] = $carbonMonthYear->dayOfWeek;
+		$twigVars['calendar']['currentDay'] = $now->day;
+		$twigVars['calendar']['currentMonth'] = $now->month;
+		$twigVars['calendar']['currentYear'] = $now->year;
+
+		// reference week (Monday -> Sunday) for ICU-formatted weekday headings
+		$monday = Carbon::create(2024, 1, 1, 12, 0, 0);
+		$weekdays = [];
+		for ( $i = 0; $i < 7; $i++ ) {
+			$weekdays[] = $monday->copy()->addDays($i);
+		}
+		$twigVars['calendar']['weekdays'] = $weekdays;
 
 		// current dates
 		$twigVars['calendar']['date'] = $carbonMonthYear->timestamp;
@@ -141,10 +154,14 @@ class CalendarProcessor
 		// next dates
 		$nextMonth = $carbonMonthYear->copy()->addMonth();
 		$twigVars['calendar']['next']['date'] = $nextMonth->timestamp;
+		$twigVars['calendar']['next']['year'] = $nextMonth->year;
+		$twigVars['calendar']['next']['month'] = sprintf('%02d', $nextMonth->month);
 
 		// prev dates
 		$prevMonth = $carbonMonthYear->copy()->subMonth();
 		$twigVars['calendar']['prev']['date'] = $prevMonth->timestamp;
+		$twigVars['calendar']['prev']['year'] = $prevMonth->year;
+		$twigVars['calendar']['prev']['month'] = sprintf('%02d', $prevMonth->month);
 
 		// years
 		$nextYear = $carbonMonthYear->copy()->addYear();

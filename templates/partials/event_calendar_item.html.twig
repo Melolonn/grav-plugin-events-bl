@@ -1,6 +1,7 @@
+{% set locale = grav.language.getActive ?: null %}
 <div class="event-item-left-column">
 	<a href="{{ event.url }}" class="event-item-image-box" style="background-image: url({{ event.media.images|first.cropResize(400,400).url() }})">
-		<time class="event-item-time dt-start" datetime="{{ event.header.event.start|date("c") }}">{{ event.header.event.start|td(null, config.plugins.events.calendar.details.time) }}</time>
+		<time class="event-item-time dt-start" datetime="{{ event.header.event.start|format_datetime(pattern="yyyy-MM-dd'T'HH:mm:ssXXX", locale='en_US_POSIX') }}">{{ event.header.event.start|format_datetime(pattern=config.plugins.events.calendar.details.time|default('HH:mm'), locale=locale) }}</time>
 	</a>
 </div>
 <div class="event-item-right-column">

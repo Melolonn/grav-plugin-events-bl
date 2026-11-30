@@ -1,4 +1,5 @@
 {% if page.header.event.freq is defined or page.header.event.repeat is defined or page.header.event.until is defined %}
+{% set locale = grav.language.getActive ?: null %}
 <p class="event-meta {{ event_class }}">
 {% if page.header.event.freq is defined %}
     <span>{{ "PLUGIN_EVENTS.META.REPEATS"|t }} {{ ("PLUGIN_EVENTS.EVENTS.FREQ_"~page.header.event.freq|upper)|t }}</span>
@@ -9,7 +10,7 @@
 {% endif %}
 
 {% if page.header.event.until is defined %}
-    <span>{{ "PLUGIN_EVENTS.META.UNTIL"|t }} {{ page.header.event.until|td }}</span>
+    <span>{{ "PLUGIN_EVENTS.META.UNTIL"|t }} {{ page.header.event.until|format_datetime(pattern=config.plugins.events.event_meta.until|default('d MMMM y'), locale=locale) }}</span>
 {% endif %}
 </p>
 {% endif %}

@@ -2,7 +2,7 @@
 
 This is an events plugin for [Grav CMS](http://getgrav.org) 2.0+ (PHP 8.3+). It needs the
 [Datetools](https://github.com/kalebheitzman/grav-plugin-datetools) and
-[Translate Date](https://github.com/pikim/grav-plugin-translate-date) plugins, which have to be
+[Intl](https://github.com/getgrav/grav-plugin-intl) plugins (with PHP's `intl` extension enabled), which have to be
 Grav 2.0 ready as well.
 
 Version 1.1.x of this plugin is the last one that supports Grav 1.x.
@@ -22,9 +22,9 @@ $ bin/gpm install events
 
 You can also install this plugin from the Admin plugin using the plugins search feature.
 
-### Translations
+### Date formatting & translations
 
-Date translations can be enabled by setting `date_format.translate` to true in the config. They use the official [Grav translation files](https://github.com/getgrav/grav/tree/develop/system/languages), so if your language is missing, don't hesitate to contribute upstream.
+Dates are formatted and localized using ICU patterns through the official Grav [Intl](https://github.com/getgrav/grav-plugin-intl) plugin (`|format_datetime`). All display formats can be configured in the plugin settings using [ICU date/time pattern syntax](https://unicode-org.github.io/icu/userguide/format_parse/datetime/) (e.g. `EEEE d MMMM y`, `MMMM y`, `HH:mm`).
 
 ### Taxonomy
 
@@ -146,8 +146,8 @@ A collection of weekend events with a _dateRange_ using the [DateTools Plugin.](
     {% for event in events %}
         <li>
             <a href="{{ event.url }}">{{ event.title }}</a>
-            <time class="dt-start" datetime="{{ event.header.event.start|date('c') }}">
-              {{ event.header.event.start|td(null, 'F j, Y') }}
+            <time class="dt-start" datetime="{{ event.header.event.start|format_datetime(pattern="yyyy-MM-dd'T'HH:mm:ssXXX", locale='en_US_POSIX') }}">
+              {{ event.header.event.start|format_datetime(pattern='d MMMM y', locale=grav.language.getActive ?: null) }}
             </time>
         </li>
     {% endfor %}

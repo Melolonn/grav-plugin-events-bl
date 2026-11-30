@@ -1,10 +1,4 @@
 enabled: true
-date_format:
-    translate: true
-    long: Y-m-d h:ia
-    medium: m/d/Y
-    short: M j
-    default: F j, Y h:ia
 filter_combinator: and
 taxonomy_type: event
 event_template_types: calendar, events, event
@@ -12,3 +6,24 @@ display_months_out: 6
 show_past_events: false
 enable_single_event_filter: true
 default_events_page: events
+events_subpage: /events
+calendar:
+  first_dow: 0
+  weekday: EEE
+  header: MMMM y
+  anchor_title: EEEE d MMMM y
+  details:
+    title: EEEE d MMMM
+    time: HH:mm
+event_item:
+  date: EEEE d MMMM
+  day: dd
+  month: MMM
+  time: HH:mm
+event_meta:
+  until: d MMMM y
+  display_location: false
+event_sidebar:
+  enable_categories: false
+  header: EEEE d MMMM
+  time: HH:mm

@@ -112,7 +112,6 @@ class EventsPlugin extends Plugin
 		return [
 			'onPluginsInitialized' => ['onPluginsInitialized', 0],
 			'onGetPageTemplates'   => ['onGetPageTemplates', 0],
-			'onTwigExtensions'     => ['onTwigExtensions', 0],
 			// Subscribed unconditionally on purpose (Grav 2.0): Admin 2.0 saves
 			// through the API plugin, where isAdmin() is still false while
 			// plugins initialize. The event only fires during admin/API writes.
@@ -449,17 +448,5 @@ class EventsPlugin extends Plugin
 			// reset flag
 			$obj['icalendar_update'] = 0;
 		}
-	}
-
-	/**
-	 * Association with twig extensions
-	 *
-	 * @since  1.1
-	 * @return void
-	 */
-	public function onTwigExtensions()
-	{
-		require_once(__DIR__ . '/twig/DateTranslationExtension.php');
-		$this->grav['twig']->twig()->addExtension(new DateTranslationExtension());
 	}
 }
