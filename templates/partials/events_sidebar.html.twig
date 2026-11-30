@@ -34,7 +34,7 @@
     <ul class="events-list">
     {% set current_header = null %}
     {% for event in events %}
-        {% set date_header = event.header.event.start|date('F d') %}
+        {% set date_header = event.header.event.start|td('MMMM dd') %}
         {% if date_header != current_header %}
         <li class="event-item-separator"></li>
         <li class="event-day">
@@ -49,7 +49,7 @@
             <a href="{{ event.url }}" class="u-url p-name">{{ event.title }}</a>
         {% endif %}
         </li>
-        {% set current_header = event.header.event.start|date('F d') %}
+        {% set current_header = event.header.event.start|td('MMMM dd') %}
     {% endfor %}
     </ul>
 {% endif %}
