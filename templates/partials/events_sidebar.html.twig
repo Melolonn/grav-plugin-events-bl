@@ -1,4 +1,3 @@
-
 {# get events by taxonomy #}
 {% set events =
     page.collection({
@@ -45,7 +44,7 @@
         <li class="event-item">
             <time datetime="{{ event.header.event.start|date("c") }}">{{ event.header.event.start|td(null, config.plugins.events.event_sidebar.time)}}</time>
         {% if (config.plugins.events.event_meta.display_location) and (event.header.event.location is not empty) %}
-            <a href="{{ event.url }}" class="u-url p-name" title="{{ event.header.event.location }}">{{ event.title }}<span class="location-pin"></span></a>
+            <a href="{{ event.url }}" class="u-url p-name" title="{{ event.header.event.location }}">{{ event.title }}</a>
         {% else %}
             <a href="{{ event.url }}" class="u-url p-name">{{ event.title }}</a>
         {% endif %}
