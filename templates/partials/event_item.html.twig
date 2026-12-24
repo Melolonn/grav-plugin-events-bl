@@ -1,4 +1,13 @@
-{% from _self import format_ucfirst %}
+{% from _self import format_ucfirst, lieu %}
+{# Lieu, avec l'adresse (champ Coordonnées) affichée au survol. Le style est dans custom.css du thème. #}
+{% macro lieu(event) -%}
+    {%- set adresse = event.coordinates|default('')|trim -%}
+    {%- if adresse is empty or adresse matches '/^[-0-9., ]+$/' -%}
+        {{- event.location -}}
+    {%- else -%}
+        <span class="event-location-name" tabindex="0">{{ event.location }}</span><span class="event-address">{{ adresse }}</span>
+    {%- endif -%}
+{%- endmacro %}
 {% macro format_ucfirst(value, pattern, locale) -%}
     {%- set formatted = value|format_datetime(pattern=pattern, locale=locale) -%}
     {{- formatted|first|upper ~ formatted|slice(1) -}}
@@ -40,7 +49,7 @@
         {% if single == true %} {# individual content page #}
             <h2 class="event-title">{{ page.title }}</h2>
             {% if (config.plugins.events.event_meta.display_location) and (page.header.event.location is not empty) %}
-            <h3 class="event-location"><span class="location-pin"></span> {{ page.header.event.location }}</h3>
+            <h3 class="event-location"><i class="fa fa-map-marker"></i> {{ lieu(page.header.event) }}</h3>
             {% endif %}
           {% if (page.header.event.ticket_price is not empty) %}
           	<h3 class="event-price"><i class="fa fa-ticket"></i> {{ page.header.event.ticket_price }}</h3>
@@ -59,7 +68,7 @@
         {% else %} {# main listing page #}
             <h2 class="event-title"><a href="{{ page.url }}">{{ page.title }}</a></h2>
             {% if (config.plugins.events.event_meta.display_location) and (page.header.event.location is not empty) %}
-      <h3 class="event-location"><i class="fa fa-map-marker"></i> ⁠{{ page.header.event.location }}</h3>
+      <h3 class="event-location"><i class="fa fa-map-marker"></i> {{ lieu(page.header.event) }}</h3>
           	{% endif %}
           	{% if (page.header.event.ticket_price is not empty) %}
           	<h3 class="event-price"><i class="fa fa-ticket"></i> {{ page.header.event.ticket_price }}</h3>
