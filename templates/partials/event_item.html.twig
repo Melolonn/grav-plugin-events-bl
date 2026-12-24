@@ -32,8 +32,8 @@
 
 
         {% else %} {# main listing page #}
-            <span class="event-day">{{ format_ucfirst(page.header.event.start, config.plugins.events.event_item.day|default('dd'), locale) }}</span>
-            <span class="event-month">{{ format_ucfirst(page.header.event.start, config.plugins.events.event_item.month|default('MMM'), locale) }}</span>
+            <span class="event-day">{{ format_ucfirst(page.header.event.start, config.plugins.events.event_item.day|default('dd'), locale)|replace({'.': ''}) }}</span>
+            <span class="event-month">{{ format_ucfirst(page.header.event.start, config.plugins.events.event_item.month|default('MMM'), locale)|replace({'.': ''}) }}</span>
             <span class="event-time">
                 {{ page.header.event.start|format_datetime(pattern=timePattern, locale=locale) }}
               {% if page.header.event.end %}
