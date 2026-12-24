@@ -58,7 +58,7 @@
           	<h3 class="event-organizers">
               <i class="fa fa-users"></i> Organisé par 
               	{% for organizer, url in page.header.event.organizers %}
-              		<a href="{{ url }}">{{ organizer }}</a> 
+              		{% if url|default('')|trim not in ['', '#'] %}<a href="{{ url }}">{{ organizer }}</a>{% else %}{{ organizer }}{% endif %} 
               {% if (loop.last is empty) %}et{% endif %}
           		{% endfor %}
               </h3>
@@ -77,7 +77,7 @@
           	<h3 class="event-organizers">
               <i class="fa fa-users"></i> Organisé par 
               	{% for organizer, url in page.header.event.organizers %}
-              		<a href="{{ url }}">{{ organizer }}</a> 
+              		{% if url|default('')|trim not in ['', '#'] %}<a href="{{ url }}">{{ organizer }}</a>{% else %}{{ organizer }}{% endif %} 
               {% if (loop.last is empty) %}et{% endif %}
           		{% endfor %}
               </h3>
