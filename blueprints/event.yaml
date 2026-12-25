@@ -46,10 +46,17 @@ form:
               label: Fin
               help: Utilisez le sélecteur de date pour saisir la date et l'heure de fin de cet événement (facultatif).
             header.event.repeat:
-              type: text
-              label: Répétition
-              help: Utilisez MTWRFSU pour indiquer les jours de la semaine où l'événement se répète. Par exemple, MWF.
-              placeholder: MTWRFSU
+              type: checkboxes
+              label: Jours de répétition
+              help: Pour que ces jours se répètent chaque semaine, choisissez aussi la fréquence « hebdomadaire ».
+              options:
+                M: Lundi
+                T: Mardi
+                W: Mercredi
+                R: Jeudi
+                F: Vendredi
+                S: Samedi
+                U: Dimanche
             header.event.freq:
               type: select
               label: Fréquence
@@ -64,7 +71,7 @@ form:
             header.event.until:
               type: datetime
               label: Jusqu'au
-              help: Pendant combien de temps cet événement doit-il se répéter ? (6 mois automatiquement si Répétition ou Fréquence est défini)
+              help: Pendant combien de temps cet événement doit-il se répéter ? (6 mois automatiquement si une fréquence est choisie)
             header.event.author-section:
               type: section
               title: Auteurs et organisateurs
