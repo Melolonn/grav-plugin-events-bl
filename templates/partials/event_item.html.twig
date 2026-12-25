@@ -1,5 +1,5 @@
 {% from _self import format_ucfirst %}
-{% from 'partials/event_macros.html.twig' import statut, heure %}
+{% from 'partials/event_macros.html.twig' import statut, heure, lien %}
 {% macro format_ucfirst(value, pattern, locale) -%}
     {%- set formatted = value|format_datetime(pattern=pattern, locale=locale) -%}
     {{- formatted|first|upper ~ formatted|slice(1) -}}
@@ -35,11 +35,11 @@
             <div class="event-content"><br>{{ page.content|raw }}</div>
 
         {% else %} {# main listing page #}
-            <h2 class="event-title">{{ statut(page.header.event) }}<a href="{{ page.url }}">{{ page.title }}</a></h2>
+            <h2 class="event-title">{{ statut(page.header.event) }}<a href="{{ lien(page) }}">{{ page.title }}</a></h2>
             {% include 'partials/event_infos.html.twig' with { 'event': page.header.event } %}
           <hr>
-            <div class="event-summary">{{ page.summary(300)|raw }}
-                <span class="read-more"><a href="{{ page.url }}">{{ "PLUGIN_EVENTS.EVENTS.MORE_INFORMATION"|t }}</a></span>
+            <div class="event-summary">{% if not page.header._event.source %}{{ page.summary(300)|raw }}{% endif %}
+                <span class="read-more"><a href="{{ lien(page) }}">{{ "PLUGIN_EVENTS.EVENTS.MORE_INFORMATION"|t }}</a></span>
             </div>
         {% endif %}
 

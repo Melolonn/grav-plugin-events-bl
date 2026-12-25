@@ -532,6 +532,9 @@ class EventsProcessor
 		$media = $page->media();
 		$clone->media($media);
 
+		// Grav reads the text from the page folder, which a clone does not have
+		$clone->rawMarkdown( $page->rawMarkdown() );
+
 		// build a page token for lookup. It is based on the route and not on the
 		// page id: Grav 2 gives clones a new random id on every request, so the
 		// links to repeated events would never work.
@@ -542,6 +545,12 @@ class EventsProcessor
 		$header->_event = array_map( function ( $value ) {
 			return $value instanceof \DateTimeInterface ? $value->format('Y-m-d H:i:s') : $value;
 		}, (array) $header->_event );
+
+		// remember the real page, where the links of repeated events go. A clone
+		// can itself be cloned, so an existing source is kept.
+		if ( empty( $header->_event['source'] ) ) {
+			$header->_event['source'] = $page->route();
+		}
 
 		// store a processing token for future repeating pages
 		if ( ! is_null( $rule ) ) {
