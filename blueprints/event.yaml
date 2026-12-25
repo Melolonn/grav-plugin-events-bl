@@ -100,6 +100,15 @@ form:
                 .date:
                   type: date
                   label: Date
+            header.event.audience-section:
+              type: section
+              underline: true
+              title: Public
+            header.event.audience:
+              type: text
+              label: Public
+              placeholder: en mixité choisie sans homme cisgenre
+              help: Affiché sous le lieu. Laissez vide pour ne rien afficher.
             header.event.ticket-section:
               type: section
               underline: true
