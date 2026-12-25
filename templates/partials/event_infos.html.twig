@@ -1,0 +1,20 @@
+{# Infos sous le titre d'un événement : lieu, ouverture des portes, prix, inscription, orgas.
+   Utilisé dans la liste et sur la page de l'événement. « event » = partie « event: » de l'en-tête.
+   La classe « event-price » donne à toutes ces lignes le même style que le prix. #}
+{% from 'partials/event_macros.html.twig' import lieu, prix, inscription, organisateurs %}
+{% if config.plugins.events.event_meta.display_location and event.location is not empty %}
+            <h3 class="event-location"><i class="fa fa-map-marker"></i> {{ lieu(event) }}</h3>
+{% endif %}
+{% if event.doors_open is not empty %}
+            <h3 class="event-doors event-price"><i class="fa fa-clock-o"></i> {{ 'PLUGIN_EVENTS.EVENTS.DOORS_OPEN'|t }} : {{ event.doors_open|format_datetime(pattern=timePattern, locale=locale) }}</h3>
+{% endif %}
+{% set texte = prix(event)|trim %}
+{% if texte %}
+            <h3 class="event-price"><i class="fa fa-ticket"></i> {{ texte }}</h3>
+{% endif %}
+{% if event.ticket_link|default('')|trim is not empty %}
+            <h3 class="event-registration event-price"><i class="fa fa-pencil-square-o"></i> {{ inscription(event.ticket_link|trim) }}</h3>
+{% endif %}
+{% if event.organizers is not empty %}
+            <h3 class="event-organizers"><i class="fa fa-users"></i> Organisé par {{ organisateurs(event) }}</h3>
+{% endif %}

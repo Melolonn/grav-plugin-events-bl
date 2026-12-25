@@ -22,19 +22,19 @@ form:
               default: ""
               options:
                 "": "Aucun"
-                "scheduled": "planifié"
                 "postponed": "reporté"
                 "cancelled": "annulé"
-              title: Statut
+              validate:
+                options: ignore
               help: « Annulé » et « reporté » s'affichent devant le titre.
             header.event.dt-section:
               type: section
               title: Date et heure
               underline: true
             header.event.doors_open:
-              type: datetime
+              type: time
               label: PLUGIN_EVENTS.EVENTS.DOORS_OPEN
-              help: Utilisez le sélecteur de date pour saisir la date et l'heure d'ouverture des portes de cet événement.
+              help: Heure affichée sous le lieu. Laissez vide pour ne rien afficher.
             header.event.start:
               type: datetime
               label: Début
@@ -87,11 +87,6 @@ form:
               placeholder_key: Nom
               placeholder_value: URL
               required: true
-            header.event.topic:
-              type: array
-              label: Thème
-              required: true
-              value_only: true
             header.event.exceptions-section:
               type: section
               title: Exceptions
@@ -108,23 +103,26 @@ form:
             header.event.ticket-section:
               type: section
               underline: true
-              title: Billetterie
+              title: Prix et inscription
             header.event.ticket_show:
-              label: Affichage
+              label: Prix
               type: select
+              default: hidden
               options:
                 "hidden": "Masqué"
                 "free": "Gratuit"
+                "donation": "Prix libre"
                 "price": "Payant"
-              title: Afficher l'événement comme gratuit, payant ou sans information
             header.event.ticket_price:
               type: text
-              label: Tarif
-              placeholder: "9.00 $"
+              label: Tarif ou précision
+              placeholder: "5 €"
+              help: Payant affiche ce texte. Gratuit et Prix libre l'ajoutent entre parenthèses. Masqué n'affiche rien.
             header.event.ticket_link:
               type: text
-              label: Lien de billetterie
-              help: Collez ici le lien vers la billetterie
+              label: Inscription
+              placeholder: https://… ou « par mail à adresse@exemple.org »
+              help: Un lien ou du texte. Laissez vide pour ne rien afficher.
             header.event.location-section:
               type: section
               title: Lieu

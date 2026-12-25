@@ -22,3 +22,41 @@
         {%- if url|default('')|trim not in ['', '#'] -%}<a href="{{ url }}">{{ nom }}</a>{%- else -%}{{ nom }}{%- endif -%}
     {%- endfor -%}
 {%- endmacro %}
+
+{# Lieu, avec l'adresse (champ Adresse) affichée au survol. Le style est dans custom.css du thème. #}
+{% macro lieu(event) -%}
+    {%- set adresse = event.coordinates|default('')|trim -%}
+    {%- if adresse is empty or adresse matches '/^[-0-9., ]+$/' -%}
+        {{- event.location -}}
+    {%- else -%}
+        <span class="event-location-name" tabindex="0">{{ event.location }}</span> <span class="event-address">{{ adresse }}</span>
+    {%- endif -%}
+{%- endmacro %}
+
+{# Prix, d'après le champ Prix : rien (masqué), « Gratuit », « Prix libre », ou le tarif.
+   Pour gratuit et prix libre, le tarif rempli est ajouté comme précision : « Prix libre (5 € conseillés) » #}
+{% macro prix(event) -%}
+    {%- set tarif = event.ticket_price|default('')|trim -%}
+    {%- set type = event.ticket_show|default('hidden') -%}
+    {%- if type in ['free', 'donation'] -%}
+        {%- set nom = ('PLUGIN_EVENTS.EVENTS.PRICE_' ~ type|upper)|t -%}
+        {%- if tarif is empty -%}{{ nom }}
+        {%- elseif nom|lower in tarif|lower -%}{{ tarif|first|upper ~ tarif|slice(1) }}
+        {%- else -%}{{ nom }} ({{ tarif }}){%- endif -%}
+    {%- elseif type == 'price' -%}
+        {{- tarif ?: 'PLUGIN_EVENTS.EVENTS.PRICE_PRICE'|t -}}
+    {%- endif -%}
+{%- endmacro %}
+
+{# Inscription : une adresse web seule devient le lien « Inscription ».
+   Sinon le texte est affiché, et les adresses web ou mail qu'il contient deviennent des liens #}
+{% macro inscription(texte) -%}
+    {%- set nom = 'PLUGIN_EVENTS.EVENTS.REGISTRATION'|t -%}
+    {%- if texte matches '~^https?://\\S+$~i' -%}
+        <a href="{{ texte }}">{{ nom }}</a>
+    {%- else -%}
+        {{ nom }} : {{ texte|e('html')|regex_replace(
+            ['~(?<!\\S)https?://[^\\s<]*[^\\s<.,;:!?)]~i', '~(?<![\\w.+/@-])[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+~'],
+            ['<a href="$0">$0</a>', '<a href="mailto:$0">$0</a>'])|raw }}
+    {%- endif -%}
+{%- endmacro %}
