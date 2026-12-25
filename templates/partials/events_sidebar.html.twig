@@ -1,3 +1,4 @@
+{% from 'partials/event_macros.html.twig' import statut, heure %}
 {# get events by taxonomy #}
 {% set locale = grav.language.getActive ?: null %}
 {% set events =
@@ -44,11 +45,14 @@
         </li>
         {% endif %}
         <li class="event-item">
-            <time datetime="{{ event.header.event.start|format_datetime(pattern="yyyy-MM-dd'T'HH:mm:ssXXX", locale='en_US_POSIX') }}">{{ event.header.event.start|format_datetime(pattern=config.plugins.events.event_sidebar.time|default('HH:mm'), locale=locale) }}</time>
+        {% set heures = heure({ start: event.header.event.start }, config.plugins.events.event_sidebar.time|default('HH:mm'), locale)|trim %}
+        {% if heures %}
+            <time datetime="{{ event.header.event.start|format_datetime(pattern="yyyy-MM-dd'T'HH:mm:ssXXX", locale='en_US_POSIX') }}">{{ heures }}</time>
+        {% endif %}
         {% if (config.plugins.events.event_meta.display_location) and (event.header.event.location is not empty) %}
-            <a href="{{ event.url }}" class="u-url p-name" title="{{ event.header.event.location }}">{{ event.title }}</a>
+            <a href="{{ event.url }}" class="u-url p-name" title="{{ event.header.event.location }}">{{ statut(event.header.event) }}{{ event.title }}</a>
         {% else %}
-            <a href="{{ event.url }}" class="u-url p-name">{{ event.title }}</a>
+            <a href="{{ event.url }}" class="u-url p-name">{{ statut(event.header.event) }}{{ event.title }}</a>
         {% endif %}
         </li>
         {% set current_header = date_header %}

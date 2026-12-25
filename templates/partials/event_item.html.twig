@@ -1,4 +1,5 @@
 {% from _self import format_ucfirst, lieu %}
+{% from 'partials/event_macros.html.twig' import statut, heure, organisateurs %}
 {# Lieu, avec l'adresse (champ Coordonnées) affichée au survol. Le style est dans custom.css du thème. #}
 {% macro lieu(event) -%}
     {%- set adresse = event.coordinates|default('')|trim -%}
@@ -14,6 +15,7 @@
 {%- endmacro %}
 {% set locale = grav.language.getActive ?: null %}
 {% set timePattern = config.plugins.events.event_item.time|default('HH:mm') %}
+{% set heures = heure(page.header.event, timePattern, locale)|trim %}
 <article class="event-article">
 
 
@@ -22,26 +24,14 @@
         {% if page.header.event.start %}
             <time class="event-datetime" datetime="{{ page.date|format_datetime(pattern="yyyy-MM-dd'T'HH:mm:ssXXX", locale='en_US_POSIX') }}">
         {% if single == true %} {# individual content page #}
-            <span class="event-date">{{ format_ucfirst(page.header.event.start, config.plugins.events.event_item.date|default('EEEE d MMMM'), locale) }}<span class="event-year"> {{ page.header.event.start|format_datetime(pattern='y', locale=locale) }}</span>,</span>
-            <span class="event-time">
-                {% set end = "" %}
-                {% if page.header.event.end %}
-                    {% set end = " - " ~ page.header.event.end|format_datetime(pattern=timePattern, locale=locale) %}
-                {% endif %}
-                {{ page.header.event.start|format_datetime(pattern=timePattern, locale=locale) ~ end }} 
-            </span>
-
+            <span class="event-date">{{ format_ucfirst(page.header.event.start, config.plugins.events.event_item.date|default('EEEE d MMMM'), locale) }}<span class="event-year"> {{ page.header.event.start|format_datetime(pattern='y', locale=locale) }}</span>{% if heures %},{% endif %}</span>
+            {% if heures %}<span class="event-time">{{ heures }}</span>{% endif %}
 
         {% else %} {# main listing page #}
             <span class="event-day">{{ format_ucfirst(page.header.event.start, config.plugins.events.event_item.day|default('dd'), locale)|replace({'.': ''}) }}</span>
             <span class="event-month">{{ format_ucfirst(page.header.event.start, config.plugins.events.event_item.month|default('MMM'), locale)|replace({'.': ''}) }}</span>
-            <span class="event-time">
-                {{ page.header.event.start|format_datetime(pattern=timePattern, locale=locale) }}
-              {% if page.header.event.end %}
-              {{ " - " }}
-              {{ page.header.event.end|format_datetime(pattern=timePattern, locale=locale) }}
-              {% endif %}
-            </span>
+            {% if heures %}<span class="event-time">{{ heures }}</span>{% endif %}
+
         {% endif %}
             </time>
         {% endif %}
@@ -49,7 +39,7 @@
 
         <div class="event-right-column"> {# date and time #}
         {% if single == true %} {# individual content page #}
-            <h2 class="event-title">{{ page.title }}</h2>
+            <h2 class="event-title">{{ statut(page.header.event) }}{{ page.title }}</h2>
             {% if (config.plugins.events.event_meta.display_location) and (page.header.event.location is not empty) %}
             <h3 class="event-location"><i class="fa fa-map-marker"></i> {{ lieu(page.header.event) }}</h3>
             {% endif %}
@@ -58,17 +48,13 @@
           	{% endif %}
           	{% if (page.header.event.organizers is not empty) %}
           	<h3 class="event-organizers">
-              <i class="fa fa-users"></i> Organisé par 
-              	{% for organizer, url in page.header.event.organizers %}
-              		{% if url|default('')|trim not in ['', '#'] %}<a href="{{ url }}">{{ organizer }}</a>{% else %}{{ organizer }}{% endif %} 
-              {% if (loop.last is empty) %}et{% endif %}
-          		{% endfor %}
+              <i class="fa fa-users"></i> Organisé par {{ organisateurs(page.header.event) }}
               </h3>
           	{% endif %}
             <div class="event-content"><br>{{ page.content|raw }}</div>
 
         {% else %} {# main listing page #}
-            <h2 class="event-title"><a href="{{ page.url }}">{{ page.title }}</a></h2>
+            <h2 class="event-title">{{ statut(page.header.event) }}<a href="{{ page.url }}">{{ page.title }}</a></h2>
             {% if (config.plugins.events.event_meta.display_location) and (page.header.event.location is not empty) %}
       <h3 class="event-location"><i class="fa fa-map-marker"></i> {{ lieu(page.header.event) }}</h3>
           	{% endif %}
@@ -77,11 +63,7 @@
           	{% endif %}
           	{% if (page.header.event.organizers is not empty) %}
           	<h3 class="event-organizers">
-              <i class="fa fa-users"></i> Organisé par 
-              	{% for organizer, url in page.header.event.organizers %}
-              		{% if url|default('')|trim not in ['', '#'] %}<a href="{{ url }}">{{ organizer }}</a>{% else %}{{ organizer }}{% endif %} 
-              {% if (loop.last is empty) %}et{% endif %}
-          		{% endfor %}
+              <i class="fa fa-users"></i> Organisé par {{ organisateurs(page.header.event) }}
               </h3>
           	{% endif %}
           <hr>
