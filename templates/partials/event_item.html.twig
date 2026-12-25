@@ -1,5 +1,5 @@
 {% from _self import format_ucfirst %}
-{% from 'partials/event_macros.html.twig' import statut, heure, lien %}
+{% from 'partials/event_macros.html.twig' import statut, heure, lien, dates %}
 {% macro format_ucfirst(value, pattern, locale) -%}
     {%- set formatted = value|format_datetime(pattern=pattern, locale=locale) -%}
     {{- formatted|first|upper ~ formatted|slice(1) -}}
@@ -15,7 +15,11 @@
         {% if page.header.event.start %}
             <time class="event-datetime" datetime="{{ page.date|format_datetime(pattern="yyyy-MM-dd'T'HH:mm:ssXXX", locale='en_US_POSIX') }}">
         {% if single == true %} {# individual content page #}
+            {% if page.header._event.dates %} {# repeated event #}
+            <span class="event-date">{{ dates(page.header._event.dates, locale) }}</span>{% if heures %}<br>{% endif %}
+            {% else %}
             <span class="event-date">{{ format_ucfirst(page.header.event.start, config.plugins.events.event_item.date|default('EEEE d MMMM'), locale) }}<span class="event-year"> {{ page.header.event.start|format_datetime(pattern='y', locale=locale) }}</span>{% if heures %},{% endif %}</span>
+            {% endif %}
             {% if heures %}<span class="event-time">{{ heures }}</span>{% endif %}
 
         {% else %} {# main listing page #}

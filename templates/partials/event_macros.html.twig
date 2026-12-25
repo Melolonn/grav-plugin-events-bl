@@ -66,3 +66,17 @@
     {%- set origine = page.header._event.source ? grav.pages.find(page.header._event.source) : null -%}
     {{- (origine ?: page).url -}}
 {%- endmacro %}
+
+{# Toutes les dates d'un événement répété, une ligne par mois (espace insécable entre le jour et son numéro) : « Vendredi 4, samedi 5, dimanche 6 septembre 2026 » #}
+{% macro dates(liste, locale) -%}
+    {%- set mois = {} -%}
+    {%- for date in liste -%}
+        {%- set cle = date|slice(0, 7) -%}
+        {%- set mois = mois|merge({ (cle): (mois[cle] ?? [])|merge([date|format_datetime(pattern='EEEE d', locale=locale)]) }) -%}
+    {%- endfor -%}
+    {%- for cle, jours in mois -%}
+        {%- set ligne = jours|join(', ') -%}
+        <span class="event-date-month">{{ ligne|first|upper ~ ligne|slice(1) }} {{ (cle ~ '-01')|format_datetime(pattern='MMMM y', locale=locale) }}</span>
+        {%- if not loop.last %}<br>{% endif -%}
+    {%- endfor -%}
+{%- endmacro %}

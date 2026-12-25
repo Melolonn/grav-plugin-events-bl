@@ -148,6 +148,9 @@ class EventsProcessor
 		$initial = $this->addVirtualEventsPages( $initial );
 		$reoccuring = $this->addVirtualEventsPages( $reoccuring );
 
+		// give each repeated event the list of all its dates
+		$this->storeAllDates( $collection, array_merge( $initial, $reoccuring ) );
+
 		// merge the collection back into grav pages
 		return $this->pages;
 	}
@@ -487,6 +490,40 @@ class EventsProcessor
 		}
 
 		return $pages;
+	}
+
+	/**
+	 * Store all the dates of a repeated event in its real page
+	 *
+	 * The dates go in `_event: dates`, as text and in order, for the templates.
+	 * An event that does not repeat gets nothing.
+	 *
+	 * @param  object $collection Grav Collection of the real event pages
+	 * @param  array  $clones     Virtual pages that were added
+	 * @since  1.2.0
+	 * @return void
+	 */
+	private function storeAllDates( $collection, $clones )
+	{
+		$dates = array();
+		foreach ( $clones as $clone ) {
+			$header = $clone->header();
+			$dates[$header->_event['source']][] = Carbon::parse( $header->event['start'] )->format('Y-m-d H:i:s');
+		}
+
+		foreach ( $collection as $page ) {
+			$route = $page->route();
+			if ( empty( $dates[$route] ) ) {
+				continue;
+			}
+
+			$header = $page->header();
+			$all = $dates[$route];
+			$all[] = Carbon::parse( $header->event['start'] )->format('Y-m-d H:i:s');
+			$all = array_unique( $all );
+			sort( $all );
+			$header->_event['dates'] = $all;
+		}
 	}
 
 	/**
