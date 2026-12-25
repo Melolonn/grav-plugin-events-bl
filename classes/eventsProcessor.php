@@ -219,6 +219,12 @@ class EventsProcessor
 			$header->date = $header->event['start'];
 			$page->date($header->date);
 
+			// no line break between « » ! ? : ; and the word next to them
+			$page->title( $this->nonBreakingSpaces( $page->title() ) );
+			if ( isset( $event['subtitle'] ) ) {
+				$header->event['subtitle'] = $this->nonBreakingSpaces( $event['subtitle'] );
+			}
+
 			// store the new carbon based dates in the header frontmatter
 			$header->_event = $carbonEvent;
 
@@ -278,6 +284,24 @@ class EventsProcessor
 		$repeat = $event['repeat'] ?? [];
 
 		return is_array( $repeat ) ? array_values( array_filter( $repeat ) ) : str_split( trim( (string) $repeat ) );
+	}
+
+	/**
+	 * French typography: make the spaces next to « » ! ? : ; non-breaking
+	 *
+	 * Only existing spaces are changed, and only for the display: the page file
+	 * and the admin keep the text as it was typed.
+	 *
+	 * @param  mixed $text
+	 * @since  1.2.0
+	 * @return string
+	 */
+	private function nonBreakingSpaces( $text )
+	{
+		$text = (string) $text;
+
+		// preg_replace() returns null on invalid UTF-8, the text is then kept
+		return preg_replace( ['/(?<=[«‹]) +/u', '/ +(?=[»›!?:;])/u'], "\u{00A0}", $text ) ?? $text;
 	}
 
 	/**
@@ -613,6 +637,8 @@ class EventsProcessor
 		$clone->route( $route );
 		// update the clone with the new header
 		$clone->header( $header );
+		// setting the header brings back the title as it was typed
+		$clone->title( $page->title() );
 
 		return $clone;
 	}
