@@ -26,7 +26,7 @@ form:
                 "postponed": "reporté"
                 "cancelled": "annulé"
               title: Statut
-              help: Les valeurs possibles sont planifié, reporté, annulé.
+              help: « Annulé » et « reporté » s'affichent devant le titre.
             header.event.dt-section:
               type: section
               title: Date et heure
@@ -38,15 +38,13 @@ form:
             header.event.start:
               type: datetime
               label: Début
-              help: Utilisez le sélecteur de date pour saisir la date et l'heure de début de cet événement.
+              help: Utilisez le sélecteur de date pour saisir la date et l'heure de début de cet événement. Si l'heure n'est pas encore connue, mettez 00:00 et elle ne sera pas affichée.
               validate:
-                type: required
+                required: true
             header.event.end:
               type: datetime
               label: Fin
-              help: Utilisez le sélecteur de date pour saisir la date et l'heure de fin de cet événement.
-              validate:
-                type: required
+              help: Utilisez le sélecteur de date pour saisir la date et l'heure de fin de cet événement (facultatif).
             header.event.repeat:
               type: text
               label: Répétition
@@ -66,7 +64,7 @@ form:
             header.event.until:
               type: datetime
               label: Jusqu'au
-              help: Pendant combien de temps cet événement doit-il se répéter ? (3 mois automatiquement si Répétition ou Fréquence est défini)
+              help: Pendant combien de temps cet événement doit-il se répéter ? (6 mois automatiquement si Répétition ou Fréquence est défini)
             header.event.author-section:
               type: section
               title: Auteurs et organisateurs
@@ -130,9 +128,9 @@ form:
               help: Où se déroule cet événement ? Si vous saisissez une adresse, elle sera géocodée ci-dessous.
             header.event.coordinates:
               type: text
-              label: Coordonnées
-              placeholder: Latitude, Longitude
-              help: Générées automatiquement à partir du champ Lieu.
+              label: Adresse
+              placeholder: 5 rue Marulaz, Besançon
+              help: S'affiche au survol du lieu. Des coordonnées GPS (latitude, longitude) ne sont pas affichées.
             header.event.city:
               type: hidden
             header.event.zip:

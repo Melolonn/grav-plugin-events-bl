@@ -1,0 +1,24 @@
+{# Morceaux utilisés par la liste, la page d'un événement, le calendrier et la barre latérale #}
+
+{# « Annulé » ou « Reporté », d'après le champ Statut #}
+{% macro statut(event) -%}
+    {%- if event.status|default('') in ['cancelled', 'postponed'] -%}
+        <span class="event-status event-status-{{ event.status }}">{{ ('PLUGIN_EVENTS.EVENTS.STATUS_' ~ event.status|upper)|t }}</span>{{ ' ' }}
+    {%- endif -%}
+{%- endmacro %}
+
+{# Heure de début, et de fin s'il y en a une. 00:00 veut dire « heure pas encore connue » : rien n'est affiché #}
+{% macro heure(event, pattern, locale) -%}
+    {%- if event.start and event.start|format_datetime(pattern='HH:mm', locale='en_US_POSIX') != '00:00' -%}
+        {{- event.start|format_datetime(pattern=pattern, locale=locale) -}}
+        {%- if event.end %} - {{ event.end|format_datetime(pattern=pattern, locale=locale) }}{% endif -%}
+    {%- endif -%}
+{%- endmacro %}
+
+{# Organisateurs : « A », « A et B », « A, B et C ». Lien seulement si l'adresse est remplie #}
+{% macro organisateurs(event) -%}
+    {%- for nom, url in event.organizers -%}
+        {%- if not loop.first %}{{ loop.last ? ' et ' : ', ' }}{% endif -%}
+        {%- if url|default('')|trim not in ['', '#'] -%}<a href="{{ url }}">{{ nom }}</a>{%- else -%}{{ nom }}{%- endif -%}
+    {%- endfor -%}
+{%- endmacro %}

@@ -667,3 +667,20 @@ $event-separator-border-bottom:         1px solid #efefef;;
     text-align: left;
     font-weight: inherit;
 }
+
+// Mention « Annulé » ou « Reporté » devant le titre
+.event-status {
+	display: inline-block;
+	padding: 0.2em 0.5em;
+	border-radius: 0.25em;
+	background: #b45309;
+	color: #fff;
+	font-size: 0.7em;
+	font-weight: 600;
+	line-height: 1.2;
+	text-transform: uppercase;
+	vertical-align: 0.15em;
+}
+.event-status-cancelled {
+	background: #c62828;
+}

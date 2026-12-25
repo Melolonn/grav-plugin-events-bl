@@ -140,7 +140,7 @@ class EventsProcessor
 		 *
 		 * Add reoccuring events to the collection [daily, weekly, monthly, yearly].
 		 */
-		$reoccuring = $this->processReoccuringEvents( $initial );
+		$reoccuring = $this->processReoccuringEvents( array_merge( $initial, $this->singleDayEvents( $collection ) ) );
 
 		/**
 		 * STEP 4: Add virtual events pages to Grav pages
@@ -170,7 +170,19 @@ class EventsProcessor
 			// get header information
 			$header = $page->header();
 			if ( ! isset( $header->event['start'] ) ) {
-				return;
+				// skip this page only, the next ones still have to be processed
+				continue;
+			}
+
+			// an unreadable date must not break the whole site: ignore it and log it
+			foreach ( ['start', 'end', 'until'] as $key ) {
+				if ( isset( $header->event[$key] ) && ! $this->isReadableDate( $header->event[$key] ) ) {
+					Grav::instance()['log']->warning( sprintf( 'plugin.events: unreadable date "%s: %s" in %s', $key, $header->event[$key], $page->filePath() ) );
+					unset( $header->event[$key] );
+				}
+			}
+			if ( ! isset( $header->event['start'] ) ) {
+				continue;
 			}
 
 			// process date information
@@ -255,6 +267,23 @@ class EventsProcessor
 	}
 
 	/**
+	 * Can this frontmatter value be used as a date?
+	 *
+	 * @param  mixed $value
+	 * @return bool
+	 */
+	private function isReadableDate( $value )
+	{
+		try {
+			Carbon::parse( $value );
+			return true;
+		}
+		catch ( \Exception $e ) {
+			return false;
+		}
+	}
+
+	/**
 	 * STEP 2: Process Repeating Events
 	 *
 	 * Search for `event: repeat:` frontmatter and add repeating events to the
@@ -293,15 +322,41 @@ class EventsProcessor
 				if ( count( $rules ) > 1 ) {
 					for ( $i=0; $i<7; $i++) {
 						$dates['start'] = $header->_event['start']->copy()->addDays($i);
-						$dates['end'] = $header->_event['end']->copy()->addDays($i);
+						$dates['end'] = isset( $header->_event['end'] ) ? $header->_event['end']->copy()->addDays($i) : null;
 						$rule = $carbonRules[$dates['start']->dayOfWeek];
 
 						if ( $dates['start'] <= $until ) {
 							// clone the page and add the new dates
-							$pages[] = $this->clonePage( $page, $dates, $rule );
+							$clone = $this->clonePage( $page, $dates, $rule );
+							if ( $clone ) {
+								$pages[] = $clone;
+							}
 						}
 					}
 				}
+			}
+		}
+
+		return $pages;
+	}
+
+	/**
+	 * Events that reoccur (`freq`) without repeating on several days of the week
+	 *
+	 * processRepeatingEvents() only returns events with more than one letter in
+	 * `repeat`, so the others have to be added for step 3.
+	 *
+	 * @param  object $collection Grav Collection
+	 * @return array              Event pages
+	 */
+	private function singleDayEvents( $collection )
+	{
+		$pages = array();
+
+		foreach ( $collection as $page ) {
+			$event = $page->header()->event ?? [];
+			if ( isset( $event['start'] ) && strlen( (string) ( $event['repeat'] ?? '' ) ) <= 1 ) {
+				$pages[] = $page;
 			}
 		}
 
@@ -335,7 +390,7 @@ class EventsProcessor
 				$freq  = $header->event['freq'];
 				$until = Carbon::parse( $header->event['until'] );
 				$start = Carbon::parse( $header->event['start'] );
-				$end   = Carbon::parse( $header->event['end'] );
+				$end   = isset( $header->event['end'] ) ? Carbon::parse( $header->event['end'] ) : null;
 
 				// get the iteration count
 				$count = $this->calculateCount( $freq, $until, $start );
@@ -346,15 +401,12 @@ class EventsProcessor
 				for ( $i=1; $i<=$count; $i++ ) {
 					// get the new dates
 					$dates = $this->calculateNewDates( $freq, $i, $start, $end );
-					$header = $page->header();
-
-					// access the saved original for repeating MTWRFSU events
-					if ( isset( $header->_event['page'] ) ) {
-						$page = $header->_event['page'];
-					}
 
 					// get the new cloned event when the day matches
-					$pages[] = $this->clonePage( $page, $dates );
+					$clone = $this->clonePage( $page, $dates );
+					if ( $clone ) {
+						$pages[] = $clone;
+					}
 				}
 			}
 		}
@@ -369,6 +421,7 @@ class EventsProcessor
 	 * except the following:
 	 * - the virtual clone of the initial event
 	 * - events that don't match the day of week
+	 * - events on an exception date
 	 *
 	 * @param  object $pages Grav Collection of first pages to be added
 	 * @return object         Grav Collection
@@ -399,9 +452,19 @@ class EventsProcessor
 
 			$repeat = (string) ( $header->event['repeat'] ?? '' );
 			$dow = $carbonRules[$start->dayOfWeek];
-			if ( !str_contains( $repeat, $dow ) ) {
+			if ( $repeat !== '' && !str_contains( $repeat, $dow ) ) {
 				// don't add events that don't match the day of week
 				$add = false;
+			}
+
+			// don't add events with exception dates. This is checked here and not in
+			// clonePage(), otherwise an exception in the first week would also
+			// remove this day from all the following weeks.
+			foreach ( (array) ( $header->event['exceptions'] ?? [] ) as $exception ) {
+				if ( ! empty( $exception['date'] ) && $this->isReadableDate( $exception['date'] )
+					&& Carbon::parse( $exception['date'] )->isSameDay( $start ) ) {
+					$add = false;
+				}
 			}
 
 			if ( $add ) {
@@ -436,7 +499,7 @@ class EventsProcessor
 	private function clonePage( PageInterface $page, $dates, $rule = null )
 	{
 		// something went wrong in calculateNewDates, exit function
-		if ( is_null($dates['start']) || is_null($dates['end']) ) {
+		if ( is_null($dates['start']) ) {
 			return;
 		}
 
@@ -446,39 +509,33 @@ class EventsProcessor
 		// get the clone header
 		$header = clone $clone->header();
 
-		// dont add events with exception dates
-		if ( isset( $header->event['exceptions'] ) ) {
-			$exceptions = $header->event['exceptions'];
-			$date = Carbon::parse( $header->date );
-			foreach ( $exceptions as $exception ) {
-				$exception = Carbon::parse( $exception['date'] );
-				if ( $exception->isSameDay($dates['start']) ) {
-					return;
-				}
-			}
-		}
-
 		// update the header dates
 		$header->date = $dates['start']->format('m/d/Y g:i a');
 		$header->event['start'] = $dates['start']->format('m/d/Y g:i a');
-		$header->event['end'] = $dates['end']->format('m/d/Y g:i a');
+		if ( $dates['end'] ) {
+			$header->event['end'] = $dates['end']->format('m/d/Y g:i a');
+		}
 		$clone->date($header->date);
 
 		// set the media
 		$media = $page->media();
 		$clone->media($media);
 
-		// a token is needed because the key is null
-		// build a page token for lookup
-		$id = $clone->id();
-		$token = substr( md5( $id . $header->event['start'] ),0,6);
+		// build a page token for lookup. It is based on the route and not on the
+		// page id: Grav 2 gives clones a new random id on every request, so the
+		// links to repeated events would never work.
+		$token = substr( md5( $page->route() . $header->event['start'] ),0,6);
 		$header->token = $token;
+
+		// Grav 2 drops objects when a header is set, so keep the dates as text
+		$header->_event = array_map( function ( $value ) {
+			return $value instanceof \DateTimeInterface ? $value->format('Y-m-d H:i:s') : $value;
+		}, (array) $header->_event );
 
 		// store a processing token for future repeating pages
 		if ( ! is_null( $rule ) ) {
 			$header->_event['rule'] = $rule;
 			$header->_event['token'] = $token;
-			$header->_event['page'] = $page;
 		}
 
 		// build the path
@@ -527,7 +584,12 @@ class EventsProcessor
 		 */
 		
 		$count = 0;
-		
+
+		// nothing to repeat if the end is before the start
+		if ( $until < $start ) {
+			return $count;
+		}
+
 		switch ( $freq ) {
 			case 'daily':
 				$count = (int) abs($until->diffInDays($start));
@@ -546,7 +608,7 @@ class EventsProcessor
 				break;
 
 			default:
-				$count = 1;
+				// 'none' or unknown: the event doesn't reoccur
 				break;
 		}
 
@@ -567,28 +629,28 @@ class EventsProcessor
 	 * @since  1.0.16
 	 * @return array               New Dates
 	 */
-	private function calculateNewDates( $freq, $i, \Carbon\Carbon $start, \Carbon\Carbon $end )
+	private function calculateNewDates( $freq, $i, \Carbon\Carbon $start, ?\Carbon\Carbon $end )
 	{
 		// update the start and end dates of the event frontmatter
 		switch ( $freq ) {
 			case 'daily':
 				$newStart = $start->copy()->addDays($i);
-				$newEnd = $end->copy()->addDays($i);
+				$newEnd = $end?->copy()->addDays($i);
 				break;
 
 			case 'weekly':
 				$newStart = $start->copy()->addWeeks($i);
-				$newEnd = $end->copy()->addWeeks($i);
+				$newEnd = $end?->copy()->addWeeks($i);
 				break;
 
 			case 'monthly':
 				$newStart = $start->copy()->addMonths($i);
-				$newEnd = $end->copy()->addMonths($i);
+				$newEnd = $end?->copy()->addMonths($i);
 				break;
 
 			case 'yearly':
 				$newStart = $start->copy()->addYears($i);
-				$newEnd = $end->copy()->addYears($i);
+				$newEnd = $end?->copy()->addYears($i);
 				break;
 
 			default:
