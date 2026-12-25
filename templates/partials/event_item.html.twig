@@ -1,14 +1,5 @@
-{% from _self import format_ucfirst, lieu %}
-{% from 'partials/event_macros.html.twig' import statut, heure, organisateurs %}
-{# Lieu, avec l'adresse (champ Coordonnées) affichée au survol. Le style est dans custom.css du thème. #}
-{% macro lieu(event) -%}
-    {%- set adresse = event.coordinates|default('')|trim -%}
-    {%- if adresse is empty or adresse matches '/^[-0-9., ]+$/' -%}
-        {{- event.location -}}
-    {%- else -%}
-        <span class="event-location-name" tabindex="0">{{ event.location }}</span> <span class="event-address">{{ adresse }}</span>
-    {%- endif -%}
-{%- endmacro %}
+{% from _self import format_ucfirst %}
+{% from 'partials/event_macros.html.twig' import statut, heure %}
 {% macro format_ucfirst(value, pattern, locale) -%}
     {%- set formatted = value|format_datetime(pattern=pattern, locale=locale) -%}
     {{- formatted|first|upper ~ formatted|slice(1) -}}
@@ -40,32 +31,12 @@
         <div class="event-right-column"> {# date and time #}
         {% if single == true %} {# individual content page #}
             <h2 class="event-title">{{ statut(page.header.event) }}{{ page.title }}</h2>
-            {% if (config.plugins.events.event_meta.display_location) and (page.header.event.location is not empty) %}
-            <h3 class="event-location"><i class="fa fa-map-marker"></i> {{ lieu(page.header.event) }}</h3>
-            {% endif %}
-          {% if (page.header.event.ticket_price is not empty) %}
-          	<h3 class="event-price"><i class="fa fa-ticket"></i> {{ page.header.event.ticket_price }}</h3>
-          	{% endif %}
-          	{% if (page.header.event.organizers is not empty) %}
-          	<h3 class="event-organizers">
-              <i class="fa fa-users"></i> Organisé par {{ organisateurs(page.header.event) }}
-              </h3>
-          	{% endif %}
+            {% include 'partials/event_infos.html.twig' with { 'event': page.header.event } %}
             <div class="event-content"><br>{{ page.content|raw }}</div>
 
         {% else %} {# main listing page #}
             <h2 class="event-title">{{ statut(page.header.event) }}<a href="{{ page.url }}">{{ page.title }}</a></h2>
-            {% if (config.plugins.events.event_meta.display_location) and (page.header.event.location is not empty) %}
-      <h3 class="event-location"><i class="fa fa-map-marker"></i> {{ lieu(page.header.event) }}</h3>
-          	{% endif %}
-          	{% if (page.header.event.ticket_price is not empty) %}
-          	<h3 class="event-price"><i class="fa fa-ticket"></i> {{ page.header.event.ticket_price }}</h3>
-          	{% endif %}
-          	{% if (page.header.event.organizers is not empty) %}
-          	<h3 class="event-organizers">
-              <i class="fa fa-users"></i> Organisé par {{ organisateurs(page.header.event) }}
-              </h3>
-          	{% endif %}
+            {% include 'partials/event_infos.html.twig' with { 'event': page.header.event } %}
           <hr>
             <div class="event-summary">{{ page.summary(300)|raw }}
                 <span class="read-more"><a href="{{ page.url }}">{{ "PLUGIN_EVENTS.EVENTS.MORE_INFORMATION"|t }}</a></span>

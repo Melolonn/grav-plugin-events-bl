@@ -12,6 +12,10 @@ en:
       MORE_INFORMATION: More information
       STATUS_CANCELLED: Cancelled
       STATUS_POSTPONED: Postponed
+      PRICE_FREE: Free
+      PRICE_DONATION: Pay what you want
+      PRICE_PRICE: Paid entry
+      REGISTRATION: Registration
       NO_MORE_INFORMATION: No more information available
       DOORS_OPEN: Doors open
       FREQ_NONE: none
@@ -38,6 +42,10 @@ fr:
       MORE_INFORMATION: En savoir plus
       STATUS_CANCELLED: Annulé
       STATUS_POSTPONED: Reporté
+      PRICE_FREE: Gratuit
+      PRICE_DONATION: Prix libre
+      PRICE_PRICE: Payant
+      REGISTRATION: Inscription
       NO_MORE_INFORMATION: Aucune information supplémentaire disponible
       DOORS_OPEN: Ouverture des portes
       FREQ_NONE: aucune
@@ -64,6 +72,10 @@ de:
       MORE_INFORMATION: Weitere Informationen
       STATUS_CANCELLED: Abgesagt
       STATUS_POSTPONED: Verschoben
+      PRICE_FREE: Kostenlos
+      PRICE_DONATION: Preis nach Wahl
+      PRICE_PRICE: Kostenpflichtig
+      REGISTRATION: Anmeldung
       NO_MORE_INFORMATION: Keine weiteren Informationen verfügbar
       DOORS_OPEN: Einlass
       FREQ_NONE: keine Wiederholung
@@ -88,8 +100,13 @@ it:
       NO_EVENTS_TITLE: Nessun evento
       NO_EVENTS_CONTENT: Non ci sono eventi previsti nella categoria **%s**.
       MORE_INFORMATION: Mostra di più
+      DOORS_OPEN: Apertura porte
       STATUS_CANCELLED: Annullato
       STATUS_POSTPONED: Rinviato
+      PRICE_FREE: Gratuito
+      PRICE_DONATION: Offerta libera
+      PRICE_PRICE: A pagamento
+      REGISTRATION: Iscrizione
 es:
   PLUGIN_EVENTS:
     CALENDAR:
@@ -104,6 +121,10 @@ es:
       MORE_INFORMATION: Más información
       STATUS_CANCELLED: Cancelado
       STATUS_POSTPONED: Aplazado
+      PRICE_FREE: Gratis
+      PRICE_DONATION: Precio libre
+      PRICE_PRICE: De pago
+      REGISTRATION: Inscripción
       NO_MORE_INFORMATION: No hay más información disponible.
       DOORS_OPEN: Apertura de puertas
       FREQ_NONE: ninguna

@@ -175,7 +175,7 @@ class EventsProcessor
 			}
 
 			// an unreadable date must not break the whole site: ignore it and log it
-			foreach ( ['start', 'end', 'until'] as $key ) {
+			foreach ( ['start', 'end', 'until', 'doors_open'] as $key ) {
 				if ( isset( $header->event[$key] ) && ! $this->isReadableDate( $header->event[$key] ) ) {
 					Grav::instance()['log']->warning( sprintf( 'plugin.events: unreadable date "%s: %s" in %s', $key, $header->event[$key], $page->filePath() ) );
 					unset( $header->event[$key] );
