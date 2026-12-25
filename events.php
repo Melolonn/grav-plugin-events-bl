@@ -112,6 +112,8 @@ class EventsPlugin extends Plugin
 			// through the API plugin, where isAdmin() is still false while
 			// plugins initialize. The event only fires during admin/API writes.
 			'onAdminSave'          => ['onAdminSave', 0],
+			// same reason: the list of templates is built during an API request
+			'onAdminPageTypes'     => ['onAdminPageTypes', 0],
 		];
 	}
 
@@ -367,6 +369,40 @@ class EventsPlugin extends Plugin
 			'slug'      => $page->slug(),
 			'permalink' => $page->permalink(),
 		];
+	}
+
+	/**
+	 * French names for the page templates in the admin
+	 *
+	 * Grav names them after their file (`events.html.twig` gives « Events »).
+	 * The templates used on this site come first, then the others. A template
+	 * that is not in this list keeps its name.
+	 *
+	 * @param  Event $event
+	 * @since  1.2.0
+	 * @return void
+	 */
+	public function onAdminPageTypes(Event $event)
+	{
+		$names = [
+			'default'      => 'Page simple',
+			'event'        => 'Événement',
+			'events'       => "Liste d'événements",
+			'calendar'     => 'Calendrier',
+			'blog'         => 'Blog (liste d\'articles)',
+			'item'         => 'Article de blog',
+			'modular'      => 'Page en blocs (modulaire)',
+			'form'         => 'Formulaire',
+			'external'     => 'Lien externe',
+			'error'        => "Page d'erreur",
+			'comments'     => 'Commentaires (technique)',
+			'flex-objects' => 'Objets Flex (technique)',
+			'root'         => 'Racine (technique)',
+		];
+		$types = (array) $event['types'];
+
+		// only the templates that exist, in the order of $names, then the others
+		$event['types'] = array_intersect_key( $names, $types ) + $types;
 	}
 
 	/**
