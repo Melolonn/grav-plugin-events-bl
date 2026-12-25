@@ -14,8 +14,13 @@ form:
           fields:
             header.event.status-section:
               type: section
-              title: Statut
+              title: Sous-titre et statut
               underline: true
+            header.event.subtitle:
+              type: text
+              label: Sous-titre
+              placeholder: "ex : avec l'autrice du livre"
+              help: Affiché sous le titre. Laissez vide pour ne rien afficher.
             header.event.status:
               label: Statut
               type: select
@@ -72,34 +77,25 @@ form:
               type: datetime
               label: Jusqu'au
               help: Pendant combien de temps cet événement doit-il se répéter ? (6 mois automatiquement si une fréquence est choisie)
-            header.event.author-section:
+            header.event.exceptions:
+              type: list
+              name: exceptions
+              label: Sauf le
+              help: Dates auxquelles l'événement répété n'a pas lieu.
+              fields:
+                .date:
+                  type: date
+                  label: Date
+            header.event.organizers-section:
               type: section
-              title: Auteurs et organisateurs
+              title: Organisateurs
               underline: true
-            header.event.authors:
-              type: array
-              label: Saisissez le nom de l'auteur ou la catégorie de l'événement à afficher en sous-titre.
-              required: true
-              value_only: true
             header.event.organizers:
               type: array
               label: Organisateurs
               placeholder_key: Nom
               placeholder_value: URL
               required: true
-            header.event.exceptions-section:
-              type: section
-              title: Exceptions
-              underline: true
-            header.event.exceptions:
-              type: list
-              style: vertical
-              name: exceptions
-              label: Saisissez les dates auxquelles cet événement récurrent n'aura pas lieu.
-              fields:
-                .date:
-                  type: date
-                  label: Date
             header.event.audience-section:
               type: section
               underline: true

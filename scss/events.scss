@@ -684,3 +684,18 @@ $event-separator-border-bottom:         1px solid #efefef;;
 .event-status-cancelled {
 	background: #c62828;
 }
+
+// Sous-titre, sous le titre d'un événement
+.event-subtitle {
+	margin: -0.35rem 0 0.6rem;
+	font-size: clamp(1rem, 1.6vw, 1.15rem);
+	line-height: 1.35;
+}
+.event-container .event-subtitle {
+	margin-bottom: 1.1rem;
+}
+.event-item-subtitle {
+	margin: 0.1rem 0 0;
+	font-size: 0.95rem;
+	line-height: 1.35;
+}

@@ -11,6 +11,9 @@
 	<p class="event-item-title">
 		{{ statut(event.header.event) }}<a href="{{ lien(event) }}" class="p-name u-url">{{ event.title }}</a>
 	</p>
+	{% if event.header.event.subtitle|default('')|trim is not empty %}
+	<p class="event-item-subtitle">{{ event.header.event.subtitle|trim }}</p>
+	{% endif %}
 	<div class="event-item-meta">
 		{% if heures %}
 		<time class="event-item-time dt-start" datetime="{{ event.header.event.start|format_datetime(pattern="yyyy-MM-dd'T'HH:mm:ssXXX", locale='en_US_POSIX') }}">
