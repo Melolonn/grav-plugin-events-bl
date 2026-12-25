@@ -395,11 +395,11 @@ class EventsPlugin extends Plugin
 			'form'         => 'Formulaire',
 			'external'     => 'Lien externe',
 			'error'        => "Page d'erreur",
-			'comments'     => 'Commentaires (technique)',
-			'flex-objects' => 'Objets Flex (technique)',
-			'root'         => 'Racine (technique)',
 		];
-		$types = (array) $event['types'];
+		// never useful here. Remove a name from this list to get it back.
+		$hidden = ['comments', 'flex-objects', 'root'];
+
+		$types = array_diff_key( (array) $event['types'], array_flip( $hidden ) );
 
 		// only the templates that exist, in the order of $names, then the others
 		$event['types'] = array_intersect_key( $names, $types ) + $types;
