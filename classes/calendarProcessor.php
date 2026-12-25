@@ -69,6 +69,10 @@ class CalendarProcessor
 		foreach($collection as $event) {
 
 			$header = $event->header();
+			// an event without a start date can't be placed in the calendar
+			if ( ! isset( $header->event['start'] ) ) {
+				continue;
+			}
 			$start = $header->event['start'];
 
 			// build dates to create an associate array

@@ -76,8 +76,14 @@ class iCalendarProcessor
             $this->config['icalendar_folder'] = "/ical";
         }
 
-        // generate path
-        $ical_path = $this->loc . '/user/pages' . $this->config['icalendar_folder'];
+        // generate path. The folder gets deleted below, so it must be a real
+        // subfolder: an empty value or "/" would delete all pages of the site.
+        $folder = trim((string) $this->config['icalendar_folder'], "/ \t\n\r");
+        if ( $folder === '' || in_array('.', explode('/', $folder), true) || in_array('..', explode('/', $folder), true) ) {
+            \Grav\Common\Grav::instance()['log']->error('plugin.events: iCalendar import skipped, invalid folder "' . $this->config['icalendar_folder'] . '"');
+            return;
+        }
+        $ical_path = $this->loc . '/user/pages/' . $folder;
 
         // eventually clear/delete the folder first
         if ( is_dir($ical_path) && $mode != 0 ) {
@@ -454,7 +460,7 @@ class iCalendarProcessor
             }
 
             if ( isset($loca) ) {
-                $content .= "    location: '{$loca}'".PHP_EOL;
+                $content .= "    location: '" . str_replace("'", "''", $loca) . "'".PHP_EOL;
             }
 
             $content .= "---".PHP_EOL;

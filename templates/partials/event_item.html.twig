@@ -5,7 +5,7 @@
     {%- if adresse is empty or adresse matches '/^[-0-9., ]+$/' -%}
         {{- event.location -}}
     {%- else -%}
-        <span class="event-location-name" tabindex="0">{{ event.location }}</span><span class="event-address">{{ adresse }}</span>
+        <span class="event-location-name" tabindex="0">{{ event.location }}</span> <span class="event-address">{{ adresse }}</span>
     {%- endif -%}
 {%- endmacro %}
 {% macro format_ucfirst(value, pattern, locale) -%}
@@ -19,6 +19,7 @@
 
     <section class="event">
         <div class="event-left-column"> {# date and time #}
+        {% if page.header.event.start %}
             <time class="event-datetime" datetime="{{ page.date|format_datetime(pattern="yyyy-MM-dd'T'HH:mm:ssXXX", locale='en_US_POSIX') }}">
         {% if single == true %} {# individual content page #}
             <span class="event-date">{{ format_ucfirst(page.header.event.start, config.plugins.events.event_item.date|default('EEEE d MMMM'), locale) }}<span class="event-year"> {{ page.header.event.start|format_datetime(pattern='y', locale=locale) }}</span>,</span>
@@ -43,6 +44,7 @@
             </span>
         {% endif %}
             </time>
+        {% endif %}
         </div>
 
         <div class="event-right-column"> {# date and time #}

@@ -1,4 +1,6 @@
 name: Events
+# Pas de mise à jour depuis l'admin : elle remplacerait nos modifs par l'extension officielle
+gpm: false
 version: 1.2.0
 description: "Le plugin **Events** permet de gérer et d'afficher des événements sur un site Grav grâce aux métadonnées (frontmatter)."
 icon: calendar
