@@ -135,15 +135,9 @@ form:
             header.event.location:
               type: text
               label: Lieu
-              help: Où se déroule cet événement ? Si vous saisissez une adresse, elle sera géocodée ci-dessous.
+              help: Nom du lieu, affiché sous le titre.
             header.event.coordinates:
               type: text
               label: Adresse
               placeholder: "ex : 5 rue Marulaz, Besançon"
-              help: S'affiche au survol du lieu. Des coordonnées GPS (latitude, longitude) ne sont pas affichées.
-            header.event.city:
-              type: hidden
-            header.event.zip:
-              type: hidden
-            header.event.country:
-              type: hidden
+              help: S'affiche au survol du lieu, ou au toucher sur téléphone.

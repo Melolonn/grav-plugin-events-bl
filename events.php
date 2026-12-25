@@ -20,7 +20,6 @@ require_once __DIR__.'/classes/iCalendarProcessor.php';
 require_once __DIR__.'/classes/calendarProcessor.php';
 require_once __DIR__.'/classes/eventsProcessor.php';
 
-use Grav\Common\Page\Header;
 use Grav\Common\Page\Interfaces\PageInterface;
 use Grav\Common\Plugin;
 use Grav\Common\Grav;
@@ -54,11 +53,8 @@ use Carbon\Carbon;
  *     freq: weekly
  *     until: 01/01/2020
  *     location: Raleigh, NC
- *     coordinates: 35.7795897, -78.6381787
+ *     coordinates: 14 East Peace Street, Raleigh
  * ```
- *
- * If you use the Admin pluin, the events plugin will automatically geo-decode
- * the location field to a set of coordinates so that you don't have too.
  *
  * PHP version 8.3+ (Grav 2.0)
  *
@@ -377,9 +373,8 @@ class EventsPlugin extends Plugin
 	 * Process Event Information
 	 *
 	 * Fires before an object is saved by the classic admin or, on Grav 2.0,
-	 * by the API plugin (Admin 2.0). For single events it runs a reverse
-	 * geocoding for the location field. For the plugin settings it triggers
-	 * the iCalendar import.
+	 * by the API plugin (Admin 2.0). For the plugin settings it triggers the
+	 * iCalendar import. Nothing is done for pages.
 	 *
 	 * @param  Event $event
 	 * @since  1.0.15 Location Field Update
@@ -390,85 +385,10 @@ class EventsPlugin extends Plugin
 	{
 		$obj = $event['object'] ?? null;
 
-		// pages (PageObject on Flex, Page on legacy, whatever the API hands over)
-		if ( $obj instanceof PageInterface ) {
-			if ( $obj->template() == 'event' ) {
-				$this->geocodeEventPage($obj);
-			}
-			return;
+		// pages have nothing to process, only the plugin settings do
+		if ( ! $obj instanceof PageInterface ) {
+			$this->handleSettingsSave($obj);
 		}
-
-		// not a page, so it may be the plugin settings
-		$this->handleSettingsSave($obj);
-	}
-
-	/**
-	 * Reverse geocode the location of an event page
-	 *
-	 * @param  PageInterface $page
-	 * @since  1.2.0 Grav 2.0 support (extracted from onAdminSave)
-	 * @return void
-	 */
-	protected function geocodeEventPage(PageInterface $page)
-	{
-		$config = (array) $this->config->get('plugins.events');
-
-		/** @var Header $header */
-		$header = $page->header();
-		$ev = $header->event ?? null;
-
-		if ( ! is_array($ev) || empty($ev['location']) || ! empty($ev['coordinates']) ) {
-			return;
-		}
-
-		// leave if geocoding is disabled
-		if ( empty($config['enable_geocoding']) ) {
-			return;
-		}
-
-		$location = $ev['location'];
-
-		// build a url
-		$url = "https://maps.googleapis.com/maps/api/geocode/json?address=" . urlencode($location) . "&key=" . ($config['api_key'] ?? '');
-
-		// fetch the results
-		$ch = curl_init();
-		curl_setopt($ch, CURLOPT_URL, $url);
-		curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-		curl_setopt($ch, CURLOPT_TIMEOUT, 10);
-		$response = curl_exec($ch);
-		$geoloc = is_string($response) ? json_decode($response, true) : null;
-
-		// leave if the request failed or nothing was found
-		if ( ! isset($geoloc['results'][0]['geometry']['location']['lat'], $geoloc['results'][0]['geometry']['location']['lng']) ) {
-			return;
-		}
-
-		foreach ( $geoloc['results'][0]['address_components'] ?? [] as $address_component ) {
-			$type0 = $address_component['types'][0] ?? null;
-			$type1 = $address_component['types'][1] ?? null;
-
-			if ( $type0 === 'country' && $type1 === 'political' ) {
-				$ev['country'] = $address_component['long_name'];
-			}
-
-			if ( $type0 === 'locality' && $type1 === 'political' ) {
-				$ev['city'] = $address_component['long_name'];
-			}
-
-			if ( $type0 === 'postal_code' ) {
-				$ev['zip'] = $address_component['long_name'];
-			}
-		}
-
-		// build the coord string
-		$lat = $geoloc['results'][0]['geometry']['location']['lat'];
-		$lng = $geoloc['results'][0]['geometry']['location']['lng'];
-
-		// set the header info
-		$ev['coordinates'] = $lat . ", " . $lng;
-		$header->event = $ev;
-		$page->header($header);
 	}
 
 	/**

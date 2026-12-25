@@ -75,7 +75,7 @@ This plugin supports creating repeating events using `event.repeat:`,
 
 ### Event frontmatter example
 
-You can edit the front matter of your pages or use the Admin plugin with the supplied blueprints to update event information. If you use the Admin plugin, coordinates will automatically be geo-decoded from address that you enter.
+You can edit the front matter of your pages or use the Admin plugin with the supplied blueprints to update event information. `coordinates` is the address shown when hovering the location.
 
 ```twig
 event:
@@ -85,7 +85,7 @@ event:
     freq: weekly
     until: '01/01/2020'
     location: 'Raleigh, NC'
-    coordinates: '35.7795897, -78.6381787'
+    coordinates: '14 East Peace Street, Raleigh'
 ```
 
 ### Collection frontmatter examples

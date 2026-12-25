@@ -128,26 +128,6 @@ form:
               validate:
                 type: bool
 
-            misc_section:
-              type: section
-              title: Divers
-              underline: true
-            enable_geocoding:
-              type: toggle
-              label: Activer le géocodage des adresses
-              highlight: 1
-              default: 0
-              options:
-                1: Activé
-                0: Désactivé
-              validate:
-                type: bool
-            api_key:
-              type: text
-              label: Clé API Google Maps
-              help: Clé API pour la traduction d'adresse. Recherchez « maps api key » sur Google pour savoir comment en obtenir une.
-              default: none
-
         formatting:
           type: tab
           title: Formatage des dates
