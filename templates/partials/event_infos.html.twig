@@ -1,4 +1,4 @@
-{# Infos sous le titre d'un événement : lieu, ouverture des portes, prix, inscription, orgas.
+{# Infos sous le titre d'un événement : lieu, ouverture des portes, public, prix, inscription, orgas.
    Utilisé dans la liste et sur la page de l'événement. « event » = partie « event: » de l'en-tête.
    La classe « event-price » donne à toutes ces lignes le même style que le prix. #}
 {% from 'partials/event_macros.html.twig' import lieu, prix, inscription, organisateurs %}
@@ -7,6 +7,10 @@
 {% endif %}
 {% if event.doors_open is not empty %}
             <h3 class="event-doors event-price"><i class="fa fa-clock-o"></i> {{ 'PLUGIN_EVENTS.EVENTS.DOORS_OPEN'|t }} : {{ event.doors_open|format_datetime(pattern=timePattern, locale=locale) }}</h3>
+{% endif %}
+{% set public = event.audience|default('')|trim %}
+{% if public %}
+            <h3 class="event-audience event-price"><i class="fa fa-info-circle"></i> {{ public|first|upper ~ public|slice(1) }}</h3>
 {% endif %}
 {% set texte = prix(event)|trim %}
 {% if texte %}
