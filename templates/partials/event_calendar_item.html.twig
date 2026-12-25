@@ -1,15 +1,15 @@
-{% from 'partials/event_macros.html.twig' import statut, heure %}
+{% from 'partials/event_macros.html.twig' import statut, heure, lien %}
 {% set locale = grav.language.getLanguage ?: null %}
 {% set heures = heure({ start: event.header.event.start }, config.plugins.events.calendar.details.time|default('HH:mm'), locale)|trim %}
 {% set event_image = event.media.images|first %}
 {% if event_image %}
 <div class="event-item-left-column">
-	<a href="{{ event.url }}" class="event-item-image-box" style="background-image: url({{ event_image.cropResize(400,400).url() }})" aria-label="{{ event.title }}"></a>
+	<a href="{{ lien(event) }}" class="event-item-image-box" style="background-image: url({{ event_image.cropResize(400,400).url() }})" aria-label="{{ event.title }}"></a>
 </div>
 {% endif %}
 <div class="event-item-right-column">
 	<p class="event-item-title">
-		{{ statut(event.header.event) }}<a href="{{ event.url }}" class="p-name u-url">{{ event.title }}</a>
+		{{ statut(event.header.event) }}<a href="{{ lien(event) }}" class="p-name u-url">{{ event.title }}</a>
 	</p>
 	<div class="event-item-meta">
 		{% if heures %}

@@ -60,3 +60,9 @@
             ['<a href="$0">$0</a>', '<a href="mailto:$0">$0</a>'])|raw }}
     {%- endif -%}
 {%- endmacro %}
+
+{# Adresse d'un événement. Une répétition renvoie à la page de l'événement d'origine. #}
+{% macro lien(page) -%}
+    {%- set origine = page.header._event.source ? grav.pages.find(page.header._event.source) : null -%}
+    {{- (origine ?: page).url -}}
+{%- endmacro %}
