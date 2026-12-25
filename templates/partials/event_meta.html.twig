@@ -6,7 +6,7 @@
 {% endif %}
 
 {% if page.header.event.repeat is defined %}
-    <span>{{ "PLUGIN_EVENTS.META.ON"|t }} {{ page.header.event.repeat }}</span>
+    <span>{{ "PLUGIN_EVENTS.META.ON"|t }} {{ page.header.event.repeat is iterable ? page.header.event.repeat|join(', ') : page.header.event.repeat }}</span>
 {% endif %}
 
 {% if page.header.event.until is defined %}

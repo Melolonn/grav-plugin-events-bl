@@ -229,12 +229,8 @@ class EventsProcessor
 			}
 
 			// get repeat taxonomy
-			if ( isset($event['repeat']) ) {
-				$rules = str_split($event['repeat']);
-				$eventTaxonomy['event_repeat'] = [];
-				foreach($rules as $rule) {
-					array_push($eventTaxonomy['event_repeat'], $rule);
-				}
+			if ( $this->repeatDays($event) ) {
+				$eventTaxonomy['event_repeat'] = $this->repeatDays($event);
 			}
 
 			// get location taxonomy
@@ -264,6 +260,21 @@ class EventsProcessor
 		}
 
 		return $collection;
+	}
+
+	/**
+	 * Days on which an event repeats, as a list of letters (MTWRFSU)
+	 *
+	 * The admin saves a list (`[M, W]`), but a string (`MW`) works as well.
+	 *
+	 * @param  array $event `event:` frontmatter
+	 * @return array
+	 */
+	private function repeatDays( $event )
+	{
+		$repeat = $event['repeat'] ?? [];
+
+		return is_array( $repeat ) ? array_values( array_filter( $repeat ) ) : str_split( trim( (string) $repeat ) );
 	}
 
 	/**
@@ -315,7 +326,7 @@ class EventsProcessor
 			$header = $page->header();
 
 			if ( isset( $header->event['repeat'] ) && isset( $header->event['until'] ) ) {
-				$rules = str_split( $header->event['repeat'] );
+				$rules = $this->repeatDays( $header->event );
 				$until = Carbon::parse( $header->event['until'] );
 
 				// multiple repeating events
@@ -355,7 +366,7 @@ class EventsProcessor
 
 		foreach ( $collection as $page ) {
 			$event = $page->header()->event ?? [];
-			if ( isset( $event['start'] ) && strlen( (string) ( $event['repeat'] ?? '' ) ) <= 1 ) {
+			if ( isset( $event['start'] ) && count( $this->repeatDays( $event ) ) <= 1 ) {
 				$pages[] = $page;
 			}
 		}
@@ -450,9 +461,9 @@ class EventsProcessor
 				$add = false;
 			}
 
-			$repeat = (string) ( $header->event['repeat'] ?? '' );
+			$repeat = $this->repeatDays( $header->event );
 			$dow = $carbonRules[$start->dayOfWeek];
-			if ( $repeat !== '' && !str_contains( $repeat, $dow ) ) {
+			if ( $repeat && !in_array( $dow, $repeat ) ) {
 				// don't add events that don't match the day of week
 				$add = false;
 			}
