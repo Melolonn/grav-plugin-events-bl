@@ -4,7 +4,7 @@
     {%- set formatted = value|format_datetime(pattern=pattern, locale=locale) -%}
     {{- formatted|first|upper ~ formatted|slice(1) -}}
 {%- endmacro %}
-{% set locale = grav.language.getActive ?: null %}
+{% set locale = grav.language.getLanguage ?: null %}
 {% set timePattern = config.plugins.events.event_item.time|default('HH:mm') %}
 {% set heures = heure(page.header.event, timePattern, locale)|trim %}
 <article class="event-article">
