@@ -1,5 +1,5 @@
 {% from 'partials/event_macros.html.twig' import statut, heure %}
-{% set locale = grav.language.getActive ?: null %}
+{% set locale = grav.language.getLanguage ?: null %}
 {% set heures = heure({ start: event.header.event.start }, config.plugins.events.calendar.details.time|default('HH:mm'), locale)|trim %}
 {% set event_image = event.media.images|first %}
 {% if event_image %}

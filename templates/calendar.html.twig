@@ -15,7 +15,7 @@
 
 	{{ page.content|raw }}
 
-{% set locale = grav.language.getActive ?: null %}
+{% set locale = grav.language.getLanguage ?: null %}
 {% set headerPattern = config.plugins.events.calendar.header|default('MMMM y') %}
 {% set weekdayPattern = config.plugins.events.calendar.weekday|default('EEE') %}
 {% set anchorTitlePattern = config.plugins.events.calendar.anchor_title|default('EEEE d MMMM y') %}

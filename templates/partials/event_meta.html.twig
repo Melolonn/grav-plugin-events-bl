@@ -1,5 +1,5 @@
 {% if page.header.event.freq is defined or page.header.event.repeat is defined or page.header.event.until is defined %}
-{% set locale = grav.language.getActive ?: null %}
+{% set locale = grav.language.getLanguage ?: null %}
 <p class="event-meta {{ event_class }}">
 {% if page.header.event.freq is defined %}
     <span>{{ "PLUGIN_EVENTS.META.REPEATS"|t }} {{ ("PLUGIN_EVENTS.EVENTS.FREQ_"~page.header.event.freq|upper)|t }}</span>

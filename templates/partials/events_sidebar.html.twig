@@ -1,6 +1,6 @@
 {% from 'partials/event_macros.html.twig' import statut, heure %}
 {# get events by taxonomy #}
-{% set locale = grav.language.getActive ?: null %}
+{% set locale = grav.language.getLanguage ?: null %}
 {% set events =
     page.collection({
       'items': {
