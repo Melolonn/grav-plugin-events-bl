@@ -190,8 +190,37 @@ class EventsPlugin extends Plugin
 		$this->enable([
 			'onTwigTemplatePaths' => ['onTwigTemplatePaths', 0],
 			'onPagesInitialized' => ['onPagesInitialized', 0],
+			'onTwigInitialized' => ['onTwigInitialized', 0],
 			'onTwigSiteVariables' => ['onTwigSiteVariables', 0],
 		]);
+	}
+
+	/**
+	 * Keep the site's words in its own language when languages are off
+	 *
+	 * A site in one language does not need Grav's multi-language mode, but
+	 * without it Grav always translates in English. When `languages.supported`
+	 * is empty and `languages.default_lang` is set (e.g. `fr`), the words of
+	 * that language replace the English ones. English stays as a fallback for
+	 * the words that are not translated.
+	 *
+	 * @since  1.2.0
+	 * @return void
+	 */
+	public function onTwigInitialized()
+	{
+		$lang = (string) $this->config->get('system.languages.default_lang');
+
+		if ( $lang === '' || $lang === 'en' || $this->grav['language']->enabled() ) {
+			return;
+		}
+
+		$languages = $this->grav['languages'];
+		$words = $languages->get($lang);
+
+		if ( is_array($words) ) {
+			$languages->set('en', array_replace_recursive((array) $languages->get('en'), $words));
+		}
 	}
 
 	/**
