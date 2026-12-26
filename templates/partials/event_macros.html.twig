@@ -7,6 +7,17 @@
     {%- endif -%}
 {%- endmacro %}
 
+{# Date. En français, le premier du mois s'écrit « 1er » #}
+{% macro date_simple(value, pattern, locale) -%}
+    {{- value|format_datetime(pattern=pattern, locale=locale)|regex_replace('~\\b1(?=[\\s\\x{A0}](janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre))~u', '1er') -}}
+{%- endmacro %}
+
+{# La même, avec une majuscule au début #}
+{% macro date_texte(value, pattern, locale) -%}
+    {%- set texte = _self.date_simple(value, pattern, locale) -%}
+    {{- texte|first|upper ~ texte|slice(1) -}}
+{%- endmacro %}
+
 {# Heure de début, et de fin s'il y en a une. 00:00 veut dire « heure pas encore connue » : rien n'est affiché #}
 {% macro heure(event, pattern, locale) -%}
     {%- if event.start and event.start|format_datetime(pattern='HH:mm', locale='en_US_POSIX') != '00:00' -%}
@@ -72,7 +83,8 @@
     {%- set mois = {} -%}
     {%- for date in liste -%}
         {%- set cle = date|slice(0, 7) -%}
-        {%- set mois = mois|merge({ (cle): (mois[cle] ?? [])|merge([date|format_datetime(pattern='EEEE d', locale=locale)]) }) -%}
+        {%- set nom_mois = date|format_datetime(pattern='MMMM', locale=locale) -%}
+        {%- set mois = mois|merge({ (cle): (mois[cle] ?? [])|merge([_self.date_simple(date, 'EEEE d MMMM', locale)|replace({(' ' ~ nom_mois): ''})]) }) -%}
     {%- endfor -%}
     {%- for cle, jours in mois -%}
         {%- set ligne = jours|join(', ') -%}

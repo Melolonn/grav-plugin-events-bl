@@ -1,9 +1,4 @@
-{% from _self import format_ucfirst %}
-{% from 'partials/event_macros.html.twig' import statut, heure, lien, dates %}
-{% macro format_ucfirst(value, pattern, locale) -%}
-    {%- set formatted = value|format_datetime(pattern=pattern, locale=locale) -%}
-    {{- formatted|first|upper ~ formatted|slice(1) -}}
-{%- endmacro %}
+{% from 'partials/event_macros.html.twig' import statut, date_texte, heure, lien, dates %}
 {% set locale = grav.language.getLanguage ?: null %}
 {% set timePattern = config.plugins.events.event_item.time|default('HH:mm') %}
 {% set heures = heure(page.header.event, timePattern, locale)|trim %}
@@ -18,13 +13,13 @@
             {% if page.header._event.dates %} {# repeated event #}
             <span class="event-date">{{ dates(page.header._event.dates, locale) }}</span>{% if heures %}<br>{% endif %}
             {% else %}
-            <span class="event-date">{{ format_ucfirst(page.header.event.start, config.plugins.events.event_item.date|default('EEEE d MMMM'), locale) }}<span class="event-year"> {{ page.header.event.start|format_datetime(pattern='y', locale=locale) }}</span>{% if heures %},{% endif %}</span>
+            <span class="event-date">{{ date_texte(page.header.event.start, config.plugins.events.event_item.date|default('EEEE d MMMM'), locale) }}<span class="event-year"> {{ page.header.event.start|format_datetime(pattern='y', locale=locale) }}</span>{% if heures %},{% endif %}</span>
             {% endif %}
             {% if heures %}<span class="event-time">{{ heures }}</span>{% endif %}
 
         {% else %} {# main listing page #}
-            <span class="event-day">{{ format_ucfirst(page.header.event.start, config.plugins.events.event_item.day|default('dd'), locale)|replace({'.': ''}) }}</span>
-            <span class="event-month">{{ format_ucfirst(page.header.event.start, config.plugins.events.event_item.month|default('MMM'), locale)|replace({'.': ''}) }}</span>
+            <span class="event-day">{{ date_texte(page.header.event.start, config.plugins.events.event_item.day|default('dd'), locale)|replace({'.': ''}) }}</span>
+            <span class="event-month">{{ date_texte(page.header.event.start, config.plugins.events.event_item.month|default('MMM'), locale)|replace({'.': ''}) }}</span>
             {% if heures %}<span class="event-time">{{ heures }}</span>{% endif %}
 
         {% endif %}

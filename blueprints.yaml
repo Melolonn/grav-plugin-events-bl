@@ -36,45 +36,6 @@ form:
           title: Traitement
           fields:
 
-#            processing_section:
-#              type: section
-#              title: Processing
-#              underline: true
-#            event_template_types:
-#              type: text
-#              label: Event Template Types
-#              help: What templates should be checked for event related content?
-#              default: event
-#            display_months_out:
-#              type: text
-#              label: Months Out to Display Events
-#              help: In integer form, how many months out should repeating dates display?
-#              default: 3
-#              placeholder: 3
-#            enable_single_event_filter:
-#              type: toggle
-#              label: Enable Single Event Filter
-#              highlight: 1
-#              default: 1
-#              options:
-#                1: Enabled
-#                0: Disabled
-#              validate:
-#                type: bool
-#
-#            collections_section:
-#              type: section
-#              title: Collections
-#              underline: true
-#            filter_combinator:
-#              type: text
-#              label: Filter Combinator
-#              default: and
-#            events_collection:
-#              type: text
-#              label: Events Collection
-#              default: "'@page': '/events'"
-#
             events_section:
               type: section
               title: Événements
@@ -200,11 +161,6 @@ form:
               type: section
               title: Métadonnées d'événement
               underline: true
-            event_meta.until:
-              type: text
-              label: Jusqu'au
-              help: "Format de date ICU (ex. d MMMM y)."
-              default: d MMMM y
             event_meta.display_location:
               type: toggle
               label: Afficher le lieu de l'événement
