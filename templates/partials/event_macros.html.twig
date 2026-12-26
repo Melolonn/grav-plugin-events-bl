@@ -26,7 +26,7 @@
     {%- endif -%}
 {%- endmacro %}
 
-{# Organisateurs : « A », « A et B », « A, B et C ». Lien seulement si l'adresse est remplie #}
+{# Organisateur·ices : « A », « A et B », « A, B et C ». Lien seulement si l'adresse est remplie #}
 {% macro organisateurs(event) -%}
     {%- for nom, url in event.organizers -%}
         {%- if not loop.first %}{{ loop.last ? ' et ' : ', ' }}{% endif -%}

@@ -1,5 +1,5 @@
 /**
- * Champ « Organisateurs » d'un événement : une ligne par collectif, avec son nom et son lien.
+ * Champ « Organisateur·ices » d'un événement : une ligne par collectif, avec son nom et son lien.
  *
  * Le nom est un champ event-place.js, donc avec le même menu que les lieux.
  * Les collectifs viennent de EventsPlugin::organizers(), dans `field.options` :

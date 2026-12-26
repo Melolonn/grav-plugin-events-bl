@@ -88,11 +88,11 @@ form:
                   label: Date
             header.event.organizers-section:
               type: section
-              title: Organisateurs
+              title: Organisateur·ices
               underline: true
             header.event.organizers:
               type: event-organizers
-              label: Organisateurs
+              label: Organisateur·ices
               help: Le menu propose les collectifs des autres événements et remplit leur lien.
               data-options@: '\Grav\Plugin\EventsPlugin::organizers'
               validate:
