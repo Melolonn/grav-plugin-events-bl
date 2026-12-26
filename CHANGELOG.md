@@ -2,7 +2,7 @@
 ## 11/23/2026
 1. [](#new)
     * Grav 2.0 support (requires Grav 2.0+ and PHP 8.3+), `compatibility: grav: ['2.0']`
-    * event form: menu of the places already used, which fills in the address (Admin 2.0)
+    * event form: menus of the places and organizers already used, which fill in the address or the link (Admin 2.0)
 2. [](#improved)
     * Twig 3: the date translation extension uses the namespaced Twig classes
     * the `onAdminSave` handler is subscribed unconditionally, so the iCalendar import also works with Admin 2.0 (API plugin), where `isAdmin()` is not yet true when plugins are initialized

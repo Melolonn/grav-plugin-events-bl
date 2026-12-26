@@ -91,11 +91,13 @@ form:
               title: Organisateurs
               underline: true
             header.event.organizers:
-              type: array
+              type: event-organizers
               label: Organisateurs
-              placeholder_key: Nom
-              placeholder_value: URL
-              required: true
+              help: Le menu propose les collectifs des autres événements et remplit leur lien.
+              data-options@: '\Grav\Plugin\EventsPlugin::organizers'
+              validate:
+                type: array
+                options: ignore # un nouveau nom est accepté
             header.event.audience-section:
               type: section
               underline: true

@@ -4,6 +4,8 @@
  * Les lieux viennent de EventsPlugin::places(), dans `field.options` :
  * `value` = nom du lieu, `label` = son adresse.
  * L'adresse est remplie par l'autre champ, event-address.js.
+ *
+ * event-organizers.js s'en sert aussi, pour le nom des collectifs.
  */
 
 const TAG = window.__GRAV_FIELD_TAG;
@@ -56,12 +58,13 @@ class EventPlace extends HTMLElement {
                 <input type="text" autocomplete="off" role="combobox" aria-expanded="false" class="${INPUT_CLASS}">
                 <div class="event-place-menu" role="listbox" hidden></div>
             </div>
-            <p class="text-xs text-muted-foreground" style="margin-top: 6px" hidden>Nouveau lieu : remplissez aussi l'adresse. Il sera dans ce menu la prochaine fois.</p>
+            <p class="text-xs text-muted-foreground" style="margin-top: 6px" hidden></p>
         `;
         this._input = this.querySelector('input');
         this._menu = this.querySelector('.event-place-menu');
         this._hint = this.querySelector('p');
 
+        this._hint.textContent = (this.field && this.field.hint) || "Nouveau lieu : remplissez aussi l'adresse. Il sera dans ce menu la prochaine fois.";
         this._input.value = this._value;
         this._input.placeholder = (this.field && this.field.placeholder) || '';
         this._input.setAttribute('aria-label', (this.field && this.field.label) || 'Lieu');

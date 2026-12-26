@@ -168,8 +168,9 @@ class EventsPlugin extends Plugin
 		// Nothing else is needed for admin/API requests so close it out
 		// (onAdminSave is already subscribed in getSubscribedEvents())
 		if ( $this->isBackendRequest() ) {
-			// allow the event form to call places()
+			// allow the event form to call them
 			Blueprint::addAllowedDynamicCallable(self::class . '::places');
+			Blueprint::addAllowedDynamicCallable(self::class . '::organizers');
 			return;
 		}
 
@@ -377,44 +378,76 @@ class EventsPlugin extends Plugin
 	/**
 	 * Places already used by the events, for the form in the admin
 	 *
-	 * There is no list to maintain: a new place typed in an event is offered in
-	 * the next ones. When a place has several addresses, the one of the latest
-	 * event is used. The places used last come first.
-	 *
 	 * @since  1.2.0
 	 * @return array Place name => address
 	 */
 	public static function places(): array
+	{
+		return self::alreadyUsed( function ( array $event ) {
+			$address = trim( (string) ( $event['coordinates'] ?? '' ) );
+			// old events may have GPS coordinates here, which are not shown
+			$address = preg_match( '/^[-0-9., ]+$/', $address ) ? '' : $address;
+
+			return [ (string) ( $event['location'] ?? '' ) => $address ];
+		} );
+	}
+
+	/**
+	 * Organizers already used by the events, for the form in the admin
+	 *
+	 * @since  1.2.0
+	 * @return array Organizer name => link
+	 */
+	public static function organizers(): array
+	{
+		return self::alreadyUsed( function ( array $event ) {
+			// « # » means no link, as in the templates
+			return array_map(
+				fn( $link ) => trim( (string) $link ) === '#' ? '' : trim( (string) $link ),
+				array_filter( (array) ( $event['organizers'] ?? [] ), fn( $link ) => ! is_array( $link ) )
+			);
+		} );
+	}
+
+	/**
+	 * Names already used by the events, with their detail (address or link)
+	 *
+	 * There is no list to maintain: a new name typed in an event is offered in
+	 * the next ones. When a name has several details, the one of the latest
+	 * event is used. The names used last come first.
+	 *
+	 * @param  callable $read Gives the name => detail pairs of an event
+	 * @since  1.2.0
+	 * @return array Name => detail
+	 */
+	protected static function alreadyUsed( callable $read ): array
 	{
 		$pages = Grav::instance()['pages'];
 		$pages->enablePages();
 
 		$events = [];
 		foreach ( $pages->all()->ofType('event') as $page ) {
-			$event = (array) ( $page->header()->event ?? [] );
-			$name = trim( (string) ( $event['location'] ?? '' ) );
-			$address = trim( (string) ( $event['coordinates'] ?? '' ) );
-			if ( $name !== '' ) {
-				$events[] = [
-					'date'    => (int) strtotime( (string) ( $event['start'] ?? '' ) ),
-					'name'    => $name,
-					// old events may have GPS coordinates here, which are not shown
-					'address' => preg_match( '/^[-0-9., ]+$/', $address ) ? '' : $address,
-				];
+			$events[] = (array) ( $page->header()->event ?? [] );
+		}
+		$date = fn( array $event ) => (int) strtotime( (string) ( $event['start'] ?? '' ) );
+		usort( $events, fn( $a, $b ) => $date( $b ) <=> $date( $a ) );
+
+		$used = [];
+		foreach ( $events as $event ) {
+			foreach ( $read( $event ) as $name => $detail ) {
+				$name = trim( (string) $name );
+				if ( $name === '' ) {
+					continue;
+				}
+				// « SCOPS » and « Scops » are the same
+				$key = str_replace( '’', "'", mb_strtolower( $name ) );
+				$used[$key] ??= [ 'name' => $name, 'detail' => $detail ];
+				// the latest event may have no detail
+				$used[$key]['detail'] = $used[$key]['detail'] ?: $detail;
 			}
 		}
-		usort( $events, fn( $a, $b ) => $b['date'] <=> $a['date'] );
 
-		$places = [];
-		foreach ( $events as $event ) {
-			// « SCOPS » and « Scops » are the same place
-			$key = str_replace( '’', "'", mb_strtolower( $event['name'] ) );
-			$places[$key] ??= $event;
-			// the latest event may have no address
-			$places[$key]['address'] = $places[$key]['address'] ?: $event['address'];
-		}
-
-		return array_column( $places, 'address', 'name' );
+		return array_column( $used, 'detail', 'name' );
 	}
 
 	/**
