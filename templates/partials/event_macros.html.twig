@@ -44,18 +44,19 @@
     {%- endif -%}
 {%- endmacro %}
 
-{# Prix, d'après le champ Prix : rien (masqué), « Gratuit », « Prix libre », ou le tarif.
-   Pour gratuit et prix libre, le tarif rempli est ajouté comme précision : « Prix libre (5 € conseillés) » #}
+{# Prix, d'après le champ Prix : rien (masqué), « Gratuit », « Prix libre », ou le texte du champ Précision (autre).
+   Pour gratuit et prix libre, la précision est ajoutée : « Prix libre (5 € conseillés) » #}
 {% macro prix(event) -%}
-    {%- set tarif = event.ticket_price|default('')|trim -%}
+    {%- set precision = event.ticket_price|default('')|trim -%}
+    {%- set phrase = precision|first|upper ~ precision|slice(1) -%}
     {%- set type = event.ticket_show|default('hidden') -%}
     {%- if type in ['free', 'donation'] -%}
         {%- set nom = ('PLUGIN_EVENTS.EVENTS.PRICE_' ~ type|upper)|t -%}
-        {%- if tarif is empty -%}{{ nom }}
-        {%- elseif nom|lower in tarif|lower -%}{{ tarif|first|upper ~ tarif|slice(1) }}
-        {%- else -%}{{ nom }} ({{ tarif }}){%- endif -%}
+        {%- if precision is empty -%}{{ nom }}
+        {%- elseif nom|lower in precision|lower -%}{{ phrase }}
+        {%- else -%}{{ nom }} ({{ precision }}){%- endif -%}
     {%- elseif type == 'price' -%}
-        {{- tarif ?: 'PLUGIN_EVENTS.EVENTS.PRICE_PRICE'|t -}}
+        {{- phrase -}}
     {%- endif -%}
 {%- endmacro %}
 

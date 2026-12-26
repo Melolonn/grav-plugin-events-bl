@@ -14,7 +14,6 @@ en:
       STATUS_POSTPONED: Postponed
       PRICE_FREE: Free
       PRICE_DONATION: Pay what you want
-      PRICE_PRICE: Paid entry
       REGISTRATION: Registration
       DOORS_OPEN: Doors open
       DOORS_OPEN_AT: Doors open at
@@ -40,7 +39,6 @@ fr:
       STATUS_POSTPONED: Reporté
       PRICE_FREE: Gratuit
       PRICE_DONATION: Prix libre
-      PRICE_PRICE: Payant
       REGISTRATION: Inscription
       DOORS_OPEN: Ouverture des portes
       DOORS_OPEN_AT: Ouverture des portes à
@@ -66,7 +64,6 @@ de:
       STATUS_POSTPONED: Verschoben
       PRICE_FREE: Kostenlos
       PRICE_DONATION: Preis nach Wahl
-      PRICE_PRICE: Kostenpflichtig
       REGISTRATION: Anmeldung
       DOORS_OPEN: Einlass
       DOORS_OPEN_AT: Einlass um
@@ -94,7 +91,6 @@ it:
       STATUS_POSTPONED: Rinviato
       PRICE_FREE: Gratuito
       PRICE_DONATION: Offerta libera
-      PRICE_PRICE: A pagamento
       REGISTRATION: Iscrizione
 es:
   PLUGIN_EVENTS:
@@ -112,7 +108,6 @@ es:
       STATUS_POSTPONED: Aplazado
       PRICE_FREE: Gratis
       PRICE_DONATION: Precio libre
-      PRICE_PRICE: De pago
       REGISTRATION: Inscripción
       DOORS_OPEN: Apertura de puertas
       DOORS_OPEN_AT: Apertura de puertas a las
