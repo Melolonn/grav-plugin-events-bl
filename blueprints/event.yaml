@@ -133,11 +133,14 @@ form:
               title: Lieu
               underline: true
             header.event.location:
-              type: text
+              type: event-place
               label: Lieu
-              help: Nom du lieu, affiché sous le titre.
+              placeholder: Choisir un lieu, ou taper un nouveau nom
+              help: Nom du lieu, affiché sous le titre. Le menu propose les lieux des autres événements.
+              data-options@: '\Grav\Plugin\EventsPlugin::places'
             header.event.coordinates:
-              type: text
+              type: event-address
               label: Adresse
+              data-options@: '\Grav\Plugin\EventsPlugin::places'
               placeholder: "ex : 5 rue Marulaz, Besançon"
               help: S'affiche au survol du lieu, ou au toucher sur téléphone.

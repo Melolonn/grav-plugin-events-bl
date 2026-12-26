@@ -20,6 +20,7 @@ require_once __DIR__.'/classes/iCalendarProcessor.php';
 require_once __DIR__.'/classes/calendarProcessor.php';
 require_once __DIR__.'/classes/eventsProcessor.php';
 
+use Grav\Common\Data\Blueprint;
 use Grav\Common\Page\Interfaces\PageInterface;
 use Grav\Common\Plugin;
 use Grav\Common\Grav;
@@ -167,6 +168,8 @@ class EventsPlugin extends Plugin
 		// Nothing else is needed for admin/API requests so close it out
 		// (onAdminSave is already subscribed in getSubscribedEvents())
 		if ( $this->isBackendRequest() ) {
+			// allow the event form to call places()
+			Blueprint::addAllowedDynamicCallable(self::class . '::places');
 			return;
 		}
 
@@ -369,6 +372,49 @@ class EventsPlugin extends Plugin
 			'slug'      => $page->slug(),
 			'permalink' => $page->permalink(),
 		];
+	}
+
+	/**
+	 * Places already used by the events, for the form in the admin
+	 *
+	 * There is no list to maintain: a new place typed in an event is offered in
+	 * the next ones. When a place has several addresses, the one of the latest
+	 * event is used. The places used last come first.
+	 *
+	 * @since  1.2.0
+	 * @return array Place name => address
+	 */
+	public static function places(): array
+	{
+		$pages = Grav::instance()['pages'];
+		$pages->enablePages();
+
+		$events = [];
+		foreach ( $pages->all()->ofType('event') as $page ) {
+			$event = (array) ( $page->header()->event ?? [] );
+			$name = trim( (string) ( $event['location'] ?? '' ) );
+			$address = trim( (string) ( $event['coordinates'] ?? '' ) );
+			if ( $name !== '' ) {
+				$events[] = [
+					'date'    => (int) strtotime( (string) ( $event['start'] ?? '' ) ),
+					'name'    => $name,
+					// old events may have GPS coordinates here, which are not shown
+					'address' => preg_match( '/^[-0-9., ]+$/', $address ) ? '' : $address,
+				];
+			}
+		}
+		usort( $events, fn( $a, $b ) => $b['date'] <=> $a['date'] );
+
+		$places = [];
+		foreach ( $events as $event ) {
+			// « SCOPS » and « Scops » are the same place
+			$key = str_replace( '’', "'", mb_strtolower( $event['name'] ) );
+			$places[$key] ??= $event;
+			// the latest event may have no address
+			$places[$key]['address'] = $places[$key]['address'] ?: $event['address'];
+		}
+
+		return array_column( $places, 'address', 'name' );
 	}
 
 	/**
