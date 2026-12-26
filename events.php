@@ -115,6 +115,7 @@ class EventsPlugin extends Plugin
 			'onAdminSave'          => ['onAdminSave', 0],
 			// same reason: the list of templates is built during an API request
 			'onAdminPageTypes'     => ['onAdminPageTypes', 0],
+			'onApiBeforePageUpdate' => ['onApiBeforePageUpdate', 0],
 		];
 	}
 
@@ -413,8 +414,8 @@ class EventsPlugin extends Plugin
 	 * Names already used by the events, with their detail (address or link)
 	 *
 	 * There is no list to maintain: a new name typed in an event is offered in
-	 * the next ones. When a name has several details, the one of the latest
-	 * event is used. The names used last come first.
+	 * the next ones. The names of the events saved last come first. When a name
+	 * has several details, the one saved last is used.
 	 *
 	 * @param  callable $read Gives the name => detail pairs of an event
 	 * @since  1.2.0
@@ -427,14 +428,16 @@ class EventsPlugin extends Plugin
 
 		$events = [];
 		foreach ( $pages->all()->ofType('event') as $page ) {
-			$events[] = (array) ( $page->header()->event ?? [] );
+			$event = (array) ( $page->header()->event ?? [] );
+			// the date of the event decides between pages saved together (copy of the site)
+			$order = [ (int) $page->modified(), (int) strtotime( (string) ( $event['start'] ?? '' ) ) ];
+			$events[] = [ 'order' => $order, 'event' => $event ];
 		}
-		$date = fn( array $event ) => (int) strtotime( (string) ( $event['start'] ?? '' ) );
-		usort( $events, fn( $a, $b ) => $date( $b ) <=> $date( $a ) );
+		usort( $events, fn( $a, $b ) => $b['order'] <=> $a['order'] );
 
 		$used = [];
-		foreach ( $events as $event ) {
-			foreach ( $read( $event ) as $name => $detail ) {
+		foreach ( $events as $item ) {
+			foreach ( $read( $item['event'] ) as $name => $detail ) {
 				$name = trim( (string) $name );
 				if ( $name === '' ) {
 					continue;
@@ -442,7 +445,7 @@ class EventsPlugin extends Plugin
 				// « SCOPS » and « Scops » are the same
 				$key = str_replace( '’', "'", mb_strtolower( $name ) );
 				$used[$key] ??= [ 'name' => $name, 'detail' => $detail ];
-				// the latest event may have no detail
+				// the event saved last may have no detail
 				$used[$key]['detail'] = $used[$key]['detail'] ?: $detail;
 			}
 		}
@@ -482,6 +485,28 @@ class EventsPlugin extends Plugin
 
 		// only the templates that exist, in the order of $names, then the others
 		$event['types'] = array_intersect_key( $names, $types ) + $types;
+	}
+
+	/**
+	 * Save the organizers in the order chosen in the form
+	 *
+	 * The API merges the new values into the saved page, which keeps the old
+	 * order. The form always sends all the organizers, so the old list can be
+	 * removed first.
+	 *
+	 * @param  Event $event
+	 * @since  1.2.0
+	 * @return void
+	 */
+	public function onApiBeforePageUpdate(Event $event)
+	{
+		$page = $event['page'];
+
+		if ( is_array( $event['data']['header']['event']['organizers'] ?? null ) ) {
+			$saved = (array) ( $page->header()->event ?? [] );
+			unset( $saved['organizers'] );
+			$page->modifyHeader( 'event', $saved );
+		}
 	}
 
 	/**

@@ -5,7 +5,7 @@
  * Les collectifs viennent de EventsPlugin::organizers(), dans `field.options` :
  * `value` = nom, `label` = lien. Choisir un collectif connu remplit son lien.
  *
- * Valeur enregistrée : { nom: lien }.
+ * Valeur enregistrée : { nom: lien }, dans l'ordre des lignes.
  */
 
 const TAG = window.__GRAV_FIELD_TAG;
@@ -34,12 +34,14 @@ class EventOrganizers extends HTMLElement {
     async connectedCallback() {
         this.innerHTML = `
             <style>
-                .event-organizer { display: grid; grid-template-columns: 1fr 1fr 32px; gap: 8px; align-items: start; margin-bottom: 8px; }
+                .event-organizer { display: grid; grid-template-columns: 1fr 1fr 24px 32px; gap: 8px; align-items: start; margin-bottom: 8px; }
                 .event-organizer > * { min-width: 0; }
-                .event-organizer button { height: 40px; border-radius: 6px; font-size: 18px; opacity: .6; }
+                .event-organizer button { width: 100%; height: 40px; border-radius: 6px; font-size: 18px; opacity: .6; }
+                .event-organizer div button { display: block; height: 20px; font-size: 13px; line-height: 20px; }
                 .event-organizer button:hover, .event-organizer button:focus-visible { opacity: 1; background: var(--accent); }
+                .event-organizer button:disabled { visibility: hidden; }
                 @media (max-width: 640px) { /* téléphone : le lien passe sous le nom */
-                    .event-organizer { grid-template-columns: 1fr 32px; }
+                    .event-organizer { grid-template-columns: 1fr 32px 32px; }
                     .event-organizer > input { grid-area: 2 / 1; }
                 }
                 .event-organizers-add { width: 100%; height: 36px; border: 1px dashed var(--border); border-radius: 8px; font-size: 14px; }
@@ -96,21 +98,35 @@ class EventOrganizers extends HTMLElement {
         });
         link.addEventListener('input', () => { row.link = link.value; this._emit(); });
 
-        const remove = document.createElement('button');
-        remove.type = 'button';
-        remove.textContent = '×';
-        remove.title = 'Enlever';
-        remove.setAttribute('aria-label', 'Enlever ce collectif');
-        remove.addEventListener('click', () => {
-            this._rows.splice(index, 1);
-            this._render();
-            this._emit();
-        });
+        const arrows = document.createElement('div');
+        arrows.append(
+            this._button('↑', 'Monter', index === 0, () => this._move(index, index - 1)),
+            this._button('↓', 'Descendre', index === this._rows.length - 1, () => this._move(index, index + 1)),
+        );
 
         const element = document.createElement('div');
         element.className = 'event-organizer';
-        element.append(name, link, remove);
+        element.append(name, link, arrows, this._button('×', 'Enlever', false, () => this._rows.splice(index, 1)));
         return element;
+    }
+
+    _move(from, to) {
+        this._rows.splice(to, 0, ...this._rows.splice(from, 1));
+    }
+
+    _button(text, label, disabled, onClick) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = text;
+        button.title = label;
+        button.setAttribute('aria-label', label);
+        button.disabled = disabled;
+        button.addEventListener('click', () => {
+            onClick();
+            this._render();
+            this._emit();
+        });
+        return button;
     }
 
     _emit() {
