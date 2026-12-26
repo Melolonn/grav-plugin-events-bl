@@ -1,4 +1,4 @@
-{% from 'partials/event_macros.html.twig' import statut, heure, lien %}
+{% from 'partials/event_macros.html.twig' import statut, date_texte, heure, lien %}
 {# get events by taxonomy #}
 {% set locale = grav.language.getLanguage ?: null %}
 {% set events =
@@ -39,9 +39,8 @@
         {% set date_header = event.header.event.start|format_datetime(pattern='yyyy-MM-dd', locale='en_US_POSIX') %}
         {% if date_header != current_header %}
         <li class="event-item-separator"></li>
-        {% set day_header = event.header.event.start|format_datetime(pattern=config.plugins.events.event_sidebar.header|default('EEEE d MMMM'), locale=locale) %}
         <li class="event-day">
-            <span>{{ day_header|first|upper ~ day_header|slice(1) }}</span>
+            <span>{{ date_texte(event.header.event.start, config.plugins.events.event_sidebar.header|default('EEEE d MMMM'), locale) }}</span>
         </li>
         {% endif %}
         <li class="event-item">

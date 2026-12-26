@@ -16,7 +16,6 @@ en:
       PRICE_DONATION: Pay what you want
       PRICE_PRICE: Paid entry
       REGISTRATION: Registration
-      NO_MORE_INFORMATION: No more information available
       DOORS_OPEN: Doors open
       DOORS_OPEN_AT: Doors open at
       FREQ_NONE: none
@@ -24,10 +23,6 @@ en:
       FREQ_WEEKLY: weekly
       FREQ_MONTHLY: monthly
       FREQ_YEARLY: yearly
-    META:
-      REPEATS: Repeats
-      ON: on
-      UNTIL: until
 
 fr:
   PLUGIN_EVENTS:
@@ -47,7 +42,6 @@ fr:
       PRICE_DONATION: Prix libre
       PRICE_PRICE: Payant
       REGISTRATION: Inscription
-      NO_MORE_INFORMATION: Aucune information supplémentaire disponible
       DOORS_OPEN: Ouverture des portes
       DOORS_OPEN_AT: Ouverture des portes à
       FREQ_NONE: aucune
@@ -55,10 +49,6 @@ fr:
       FREQ_WEEKLY: hebdomadaire
       FREQ_MONTHLY: mensuelle
       FREQ_YEARLY: annuelle
-    META:
-      REPEATS: Répétition
-      ON: le
-      UNTIL: jusqu'au
 
 de:
   PLUGIN_EVENTS:
@@ -78,7 +68,6 @@ de:
       PRICE_DONATION: Preis nach Wahl
       PRICE_PRICE: Kostenpflichtig
       REGISTRATION: Anmeldung
-      NO_MORE_INFORMATION: Keine weiteren Informationen verfügbar
       DOORS_OPEN: Einlass
       DOORS_OPEN_AT: Einlass um
       FREQ_NONE: keine Wiederholung
@@ -86,10 +75,6 @@ de:
       FREQ_WEEKLY: wöchentlich
       FREQ_MONTHLY: monatlich
       FREQ_YEARLY: jährlich
-    META:
-      REPEATS: Wiederholt sich
-      ON: am
-      UNTIL: bis
 
 it:
   PLUGIN_EVENTS:
@@ -129,7 +114,6 @@ es:
       PRICE_DONATION: Precio libre
       PRICE_PRICE: De pago
       REGISTRATION: Inscripción
-      NO_MORE_INFORMATION: No hay más información disponible.
       DOORS_OPEN: Apertura de puertas
       DOORS_OPEN_AT: Apertura de puertas a las
       FREQ_NONE: ninguna
@@ -137,7 +121,3 @@ es:
       FREQ_WEEKLY: semanal
       FREQ_MONTHLY: mensual
       FREQ_YEARLY: anual
-    META:
-      REPEATS: Se repite
-      ON: en
-      UNTIL: hasta

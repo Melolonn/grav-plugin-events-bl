@@ -198,21 +198,17 @@ class EventsProcessor
 				$carbonEvent['end'] = Carbon::parse( $event['end'] );
 			}
 
-			// build an until date if needed
+			// build an until date if needed. The last day counts until midnight,
+			// whatever the time that was typed.
 			if ( isset( $event['until'] ) ) {
-				$carbonEvent['until'] = Carbon::parse( $event['until'] );
+				$carbonEvent['until'] = Carbon::parse( $event['until'] )->endOfDay();
 			}
-			elseif ( isset( $event['freq'] ) && ! isset( $event['until'] ) ) {
-				// get a Grav instance
-				$grav = \Grav\Common\Grav::instance();
-
-				$carbonEvent['until'] = Carbon::parse( $event['start'] )->addMonths( $grav['config']->get('plugins.events.display_months_out') );
-				$header->event['until'] = Carbon::parse( $event['start'] )->addMonths( $grav['config']->get('plugins.events.display_months_out') )->format('m/d/Y g:ia');
+			elseif ( isset( $event['freq'] ) ) {
+				$months = (int) Grav::instance()['config']->get('plugins.events.display_months_out');
+				$carbonEvent['until'] = Carbon::parse( $event['start'] )->addMonthsNoOverflow( $months )->endOfDay();
 			}
-
-			//setup event status
-			if( isset($event['status']) ) {
-				$header->event['status'] = $event['status'];
+			if ( isset( $carbonEvent['until'] ) ) {
+				$header->event['until'] = $carbonEvent['until']->format('m/d/Y g:i a');
 			}
 
 			// setup grav date
@@ -283,7 +279,32 @@ class EventsProcessor
 	{
 		$repeat = $event['repeat'] ?? [];
 
-		return is_array( $repeat ) ? array_values( array_filter( $repeat ) ) : str_split( trim( (string) $repeat ) );
+		return is_array( $repeat ) ? array_values( array_filter( $repeat ) ) : array_filter( str_split( trim( (string) $repeat ) ) );
+	}
+
+	/**
+	 * Letter of the day of a date (MTWRFSU)
+	 *
+	 * @param  \Carbon\Carbon $date
+	 * @since  1.2.0
+	 * @return string
+	 */
+	private function dayLetter( \Carbon\Carbon $date )
+	{
+		// dayOfWeek goes from 0 (Sunday) to 6 (Saturday)
+		return 'UMTWRFS'[$date->dayOfWeek];
+	}
+
+	/**
+	 * Does this event repeat on other days than the one it starts on?
+	 *
+	 * @param  array $event `event:` frontmatter
+	 * @since  1.2.0
+	 * @return bool
+	 */
+	private function repeatsOnOtherDays( $event )
+	{
+		return (bool) array_diff( $this->repeatDays( $event ), [ $this->dayLetter( Carbon::parse( $event['start'] ) ) ] );
 	}
 
 	/**
@@ -327,8 +348,8 @@ class EventsProcessor
 	 * Search for `event: repeat:` frontmatter and add repeating events to the
 	 * collection via [MTWRFSU].
 	 *
-	 * If `event: repeat:` frontmatter contains more than one letter, a whole
-	 * week with this event is created. The full week is necessary for yearly
+	 * If `event: repeat:` frontmatter contains another day than the start day, a
+	 * whole week with this event is created. The full week is necessary for yearly
 	 * events as the day of week would get messed up otherwise.
 	 *
 	 * @param  object $collection Grav collection
@@ -339,37 +360,19 @@ class EventsProcessor
 	{
 		$pages = array();
 
-		// carbon calc rules
-		$carbonRules[Carbon::MONDAY   ] = 'M';
-		$carbonRules[Carbon::TUESDAY  ] = 'T';
-		$carbonRules[Carbon::WEDNESDAY] = 'W';
-		$carbonRules[Carbon::THURSDAY ] = 'R';
-		$carbonRules[Carbon::FRIDAY   ] = 'F';
-		$carbonRules[Carbon::SATURDAY ] = 'S';
-		$carbonRules[Carbon::SUNDAY   ] = 'U';
-
 		// look for events with repeat rules
 		foreach ( $collection as $page ) {
 			$header = $page->header();
 
-			if ( isset( $header->event['repeat'] ) && isset( $header->event['until'] ) ) {
-				$rules = $this->repeatDays( $header->event );
+			if ( isset( $header->event['start'], $header->event['until'] ) && $this->repeatsOnOtherDays( $header->event ) ) {
 				$until = Carbon::parse( $header->event['until'] );
 
-				// multiple repeating events
-				if ( count( $rules ) > 1 ) {
-					for ( $i=0; $i<7; $i++) {
-						$dates['start'] = $header->_event['start']->copy()->addDays($i);
-						$dates['end'] = isset( $header->_event['end'] ) ? $header->_event['end']->copy()->addDays($i) : null;
-						$rule = $carbonRules[$dates['start']->dayOfWeek];
+				for ( $i=0; $i<7; $i++ ) {
+					$dates = $this->calculateNewDates( 'daily', $i, $header->_event['start'], $header->_event['end'] ?? null );
 
-						if ( $dates['start'] <= $until ) {
-							// clone the page and add the new dates
-							$clone = $this->clonePage( $page, $dates, $rule );
-							if ( $clone ) {
-								$pages[] = $clone;
-							}
-						}
+					if ( $dates['start'] <= $until ) {
+						// clone the page and add the new dates
+						$pages[] = $this->clonePage( $page, $dates, $this->dayLetter( $dates['start'] ) );
 					}
 				}
 			}
@@ -379,10 +382,10 @@ class EventsProcessor
 	}
 
 	/**
-	 * Events that reoccur (`freq`) without repeating on several days of the week
+	 * Events that reoccur (`freq`) without repeating on other days of the week
 	 *
-	 * processRepeatingEvents() only returns events with more than one letter in
-	 * `repeat`, so the others have to be added for step 3.
+	 * processRepeatingEvents() only returns events that repeat on other days than
+	 * the start day, so the others have to be added for step 3.
 	 *
 	 * @param  object $collection Grav Collection
 	 * @return array              Event pages
@@ -393,7 +396,7 @@ class EventsProcessor
 
 		foreach ( $collection as $page ) {
 			$event = $page->header()->event ?? [];
-			if ( isset( $event['start'] ) && count( $this->repeatDays( $event ) ) <= 1 ) {
+			if ( isset( $event['start'] ) && ! $this->repeatsOnOtherDays( $event ) ) {
 				$pages[] = $page;
 			}
 		}
@@ -430,21 +433,17 @@ class EventsProcessor
 				$start = Carbon::parse( $header->event['start'] );
 				$end   = isset( $header->event['end'] ) ? Carbon::parse( $header->event['end'] ) : null;
 
-				// get the iteration count
-				$count = $this->calculateCount( $freq, $until, $start );
-
-				/**
-				 * Calculate the New Dates based on the Count and Freq
-				 */
-				for ( $i=1; $i<=$count; $i++ ) {
-					// get the new dates
+				// add the dates one by one until the last day. The limit is only there
+				// so that a wrong year (e.g. 2206) can't block the whole site.
+				for ( $i=1; $i<=1000; $i++ ) {
 					$dates = $this->calculateNewDates( $freq, $i, $start, $end );
 
-					// get the new cloned event when the day matches
-					$clone = $this->clonePage( $page, $dates );
-					if ( $clone ) {
-						$pages[] = $clone;
+					// no date for 'none' or an unknown frequency
+					if ( ! $dates['start'] || $dates['start'] > $until ) {
+						break;
 					}
+
+					$pages[] = $this->clonePage( $page, $dates );
 				}
 			}
 		}
@@ -468,15 +467,6 @@ class EventsProcessor
 	{
 		$pages = array();
 
-		// carbon calc rules
-		$carbonRules[Carbon::MONDAY   ] = 'M';
-		$carbonRules[Carbon::TUESDAY  ] = 'T';
-		$carbonRules[Carbon::WEDNESDAY] = 'W';
-		$carbonRules[Carbon::THURSDAY ] = 'R';
-		$carbonRules[Carbon::FRIDAY   ] = 'F';
-		$carbonRules[Carbon::SATURDAY ] = 'S';
-		$carbonRules[Carbon::SUNDAY   ] = 'U';
-
 		foreach ( $clones as $clone ) {
 			$header = $clone->header();
 			$add = true;
@@ -489,8 +479,7 @@ class EventsProcessor
 			}
 
 			$repeat = $this->repeatDays( $header->event );
-			$dow = $carbonRules[$start->dayOfWeek];
-			if ( $repeat && !in_array( $dow, $repeat ) ) {
+			if ( $repeat && ! in_array( $this->dayLetter( $start ), $repeat ) ) {
 				// don't add events that don't match the day of week
 				$add = false;
 			}
@@ -570,11 +559,6 @@ class EventsProcessor
 	 */
 	private function clonePage( PageInterface $page, $dates, $rule = null )
 	{
-		// something went wrong in calculateNewDates, exit function
-		if ( is_null($dates['start']) ) {
-			return;
-		}
-
 		// clone the page
 		$clone = clone $page;
 
@@ -650,55 +634,6 @@ class EventsProcessor
 	}
 
 	/**
-	 * Recurring Count Calculator
-	 *
-	 * Calculate the recurring count for events
-	 *
-	 * @since  1.0.16
-	 * @param  string $freq  Frequency to repeat
-	 * @param  object $until Carbon DateTime
-	 * @param  object $start Carbon DateTime
-	 * @return integer       Repeat Count
-	 */
-	private function calculateCount( $freq, \Carbon\Carbon $until, \Carbon\Carbon $start )
-	{
-		/**
-		 * Calculate the iteration count depending on frequency set
-		 */
-		
-		$count = 0;
-
-		// nothing to repeat if the end is before the start
-		if ( $until < $start ) {
-			return $count;
-		}
-
-		switch ( $freq ) {
-			case 'daily':
-				$count = (int) abs($until->diffInDays($start));
-				break;
-
-			case 'weekly':
-				$count = (int) abs($until->diffInWeeks($start));
-				break;
-
-			case 'monthly':
-				$count = (int) abs($until->diffInMonths($start));
-				break;
-
-			case 'yearly':
-				$count = (int) abs($until->diffInYears($start));
-				break;
-
-			default:
-				// 'none' or unknown: the event doesn't reoccur
-				break;
-		}
-
-		return $count;
-	}
-
-	/**
 	 * Calculate New Dates
 	 *
 	 * Calculates new dates based on the frequency and
@@ -727,13 +662,13 @@ class EventsProcessor
 				break;
 
 			case 'monthly':
-				$newStart = $start->copy()->addMonths($i);
-				$newEnd = $end?->copy()->addMonths($i);
+				$newStart = $start->copy()->addMonthsNoOverflow($i);
+				$newEnd = $end?->copy()->addMonthsNoOverflow($i);
 				break;
 
 			case 'yearly':
-				$newStart = $start->copy()->addYears($i);
-				$newEnd = $end?->copy()->addYears($i);
+				$newStart = $start->copy()->addYearsNoOverflow($i);
+				$newEnd = $end?->copy()->addYearsNoOverflow($i);
 				break;
 
 			default:
